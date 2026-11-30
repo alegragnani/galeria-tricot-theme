@@ -147,7 +147,7 @@
   <div class="gt-rt" data-gt-relogio-topo data-fim="{{ section.settings.relogio_fim | escape }}">
     <span class="gt-rt__rel">{%- if section.settings.relogio_prefixo != blank -%}<span class="gt-rt__acaba">{{ section.settings.relogio_prefixo | escape }}</span>{%- endif -%}<span class="gt-rt__tempo" aria-hidden="true"><span class="gt-rt__u" data-ud><b data-d>00</b><i>dias</i></span><span class="gt-rt__sep" data-sd>:</span><span class="gt-rt__u"><b data-h>00</b><i>horas</i></span><span class="gt-rt__sep">:</span><span class="gt-rt__u"><b data-m>00</b><i>min</i></span><span class="gt-rt__sep">:</span><span class="gt-rt__u"><b data-s>00</b><i>seg</i></span></span></span>
     <span class="gt-rt__div"></span>
-    <a class="gt-rt__txt" href="{{ section.settings.relogio_link | default: '/collections/black-november' }}"><span class="gt-rt__l1">{{ section.settings.relogio_titulo | escape }}</span><span class="gt-rt__l2">{{ section.settings.relogio_linha2 | escape }}</span><span class="gt-rt__l3">{{ section.settings.relogio_linha3 | escape }}</span></a>
+    <a class="gt-rt__txt" href="{{ section.settings.relogio_link | default: '/collections/sale' }}"><span class="gt-rt__l1">{{ section.settings.relogio_titulo | escape }}</span><span class="gt-rt__l2">{{ section.settings.relogio_linha2 | escape }}</span><span class="gt-rt__l3">{{ section.settings.relogio_linha3 | escape }}</span></a>
   </div>
   {%- endif -%}
   <div class="announcement-bar__wrapper">
@@ -284,7 +284,7 @@
     { "type": "text", "id": "relogio_titulo", "label": "Relógio: título", "default": "BLACK FRIDAY" },
     { "type": "text", "id": "relogio_linha2", "label": "Relógio: segunda linha", "default": "Até 80% OFF + 15% extra" },
     { "type": "text", "id": "relogio_linha3", "label": "Relógio: terceira linha (sublinhada)", "default": "na aba Black Friday" },
-    { "type": "text", "id": "relogio_link", "label": "Relógio: link ao clicar no texto", "default": "/collections/black-november" }
+    { "type": "text", "id": "relogio_link", "label": "Relógio: link ao clicar no texto", "default": "/collections/sale" }
   ],
   "blocks": [
     {
