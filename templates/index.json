@@ -22,20 +22,6 @@
     "hero_slideshow": {
       "type": "hero-slideshow",
       "blocks": {
-        "slide_amicLw": {
-          "type": "slide",
-          "settings": {
-            "image": "shopify://shop_images/v1_-_desktop.jpg",
-            "image_mobile": "shopify://shop_images/v1_-_mobile.jpg",
-            "heading": "",
-            "subheading": "",
-            "button_text": "",
-            "button_link": "/collections/black-november",
-            "text_position": "right",
-            "text_vertical": "top",
-            "text_color": "rgba(0,0,0,0)"
-          }
-        },
         "slide_ski": {
           "type": "slide",
           "settings": {
@@ -52,7 +38,6 @@
         }
       },
       "block_order": [
-        "slide_amicLw",
         "slide_ski"
       ],
       "settings": {
@@ -109,11 +94,11 @@
         "b1": {
           "type": "banner",
           "settings": {
-            "image": "shopify://shop_images/BLACK_NOVEMBER_-_banner_pequeno_1402x1448_c3420c82-eae5-4a8e-a60f-31c24c9cb16d.jpg",
+            "image": "shopify://shop_images/Editavel_Pequeno_5.png",
             "subheading": "",
             "heading": "",
             "cta_text": "",
-            "link": "/collections/black-november",
+            "link": "/collections/novidades",
             "text_horizontal": "left",
             "text_vertical": "top",
             "text_color": "#ffffff"
