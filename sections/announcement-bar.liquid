@@ -134,6 +134,11 @@
   {% if gtr_on %}
   /* antes do script do menu rodar, o menu ja nasce abaixo da faixa alta (depois o script ajusta sozinho) */
   html body .site-header:not(.gt-rt-x) { top: 76px; }
+  {% if section.settings.relogio_aba_cor != blank and section.settings.relogio_link != blank %}
+  /* 30/11/2026 (Ale, Cyber Monday): aba da campanha em destaque no menu, so enquanto o relogio esta ligado */
+  html body .site-header .site-header__nav-link[href="{{ section.settings.relogio_link }}"],
+  html body .mobile-drawer__link[href="{{ section.settings.relogio_link }}"] { color: {{ section.settings.relogio_aba_cor }} !important; }
+  {% endif %}
   @media (max-width: 640px) { html body .site-header:not(.gt-rt-x) { top: 64px; } }
   {% endif %}
 </style>
@@ -275,6 +280,7 @@
     { "type": "text", "id": "relogio_fim", "label": "Relógio: fim (ano-mês-diaThora). Vazio = sem relógio", "default": "2026-11-29T23:59:59-03:00" },
     { "type": "text", "id": "relogio_prefixo", "label": "Relógio: texto pequeno antes da contagem", "default": "Acaba em:" },
     { "type": "color", "id": "relogio_cor", "label": "Relógio: cor da faixa", "default": "#603024" },
+    { "type": "color", "id": "relogio_aba_cor", "label": "Relógio: cor da aba da campanha no menu (vazio = normal)" },
     { "type": "text", "id": "relogio_titulo", "label": "Relógio: título", "default": "BLACK FRIDAY" },
     { "type": "text", "id": "relogio_linha2", "label": "Relógio: segunda linha", "default": "Até 80% OFF + 15% extra" },
     { "type": "text", "id": "relogio_linha3", "label": "Relógio: terceira linha (sublinhada)", "default": "na aba Black Friday" },
