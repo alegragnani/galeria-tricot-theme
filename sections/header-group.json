@@ -24,7 +24,16 @@
       "block_order": [
         "block_1"
       ],
-      "settings": {}
+      "settings": {
+        "relogio_fim": "2026-11-30T23:59:59-03:00",
+        "relogio_prefixo": "Acaba em:",
+        "relogio_cor": "#9E1B1E",
+        "relogio_aba_cor": "#D7263D",
+        "relogio_titulo": "CYBER MONDAY",
+        "relogio_linha2": "Até 80% OFF · só hoje",
+        "relogio_linha3": "na aba Cyber Monday",
+        "relogio_link": "/collections/black-november"
+      }
     },
     "header": {
       "type": "header",
