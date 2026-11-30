@@ -350,7 +350,7 @@
 
     {%- if product.compare_at_price > product.price -%}
       {%- assign discount = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
-      <span class="product-card__badge product-card__badge--sale">CYBER {{ discount }}%</span>
+      <span class="product-card__badge product-card__badge--sale">SALE {{ discount }}%</span>
     {%- elsif product.metafields.custom.conjunto_pecas != blank -%}
       {%- comment -%} Conjunto: verificar se as pecas estao em sale {%- endcomment -%}
       {%- assign conj_pecas = product.metafields.custom.conjunto_pecas.value -%}
@@ -368,7 +368,7 @@
       {%- endfor -%}
       {%- if conj_has_sale and conj_compare_total > conj_price_total -%}
         {%- assign conj_discount = conj_compare_total | minus: conj_price_total | times: 100.0 | divided_by: conj_compare_total | round -%}
-        <span class="product-card__badge product-card__badge--sale">CYBER {{ conj_discount }}%</span>
+        <span class="product-card__badge product-card__badge--sale">SALE {{ conj_discount }}%</span>
       {%- endif -%}
     {%- endif -%}
 
