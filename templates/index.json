@@ -149,8 +149,8 @@
     "image_banner_lancamento": {
       "type": "image-banner",
       "settings": {
-        "image": "shopify://shop_images/RODAPE_DESKTOP_SHOPIFY.png",
-        "image_mobile": "shopify://shop_images/RODAPE_MOBILE_a116a729-3cdc-40ba-a9b3-a8b40acf07ea.png",
+        "image": "shopify://shop_images/RODAPE_DESKTOP_SHOPIFY.jpg",
+        "image_mobile": "shopify://shop_images/RODAPE_MOBILE_1223d566-464e-4e76-b39c-2e87c242438c.png",
         "subtitle": "",
         "subtitle_size": 14,
         "heading": "",
