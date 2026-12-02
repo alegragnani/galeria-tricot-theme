@@ -109,11 +109,11 @@
         "b1": {
           "type": "banner",
           "settings": {
-            "image": "shopify://shop_images/Editavel_Pequeno_5.png",
+            "image": "shopify://shop_images/Editavel_Pequeno_2_c22434c7-199a-4ea7-b5bd-0e9efa51868f.jpg",
             "subheading": "",
             "heading": "",
             "cta_text": "",
-            "link": "/collections/novidades",
+            "link": "/collections/roupas-vestidos",
             "text_horizontal": "left",
             "text_vertical": "top",
             "text_color": "#ffffff"
@@ -122,7 +122,7 @@
         "b2": {
           "type": "banner",
           "settings": {
-            "image": "shopify://shop_images/Editavel_Pequeno_1.png",
+            "image": "shopify://shop_images/Editavel_Pequeno_586a567a-02ef-4bd5-bc65-6562c31011b9.jpg",
             "subheading": "",
             "heading": "",
             "cta_text": "",
