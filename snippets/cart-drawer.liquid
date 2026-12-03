@@ -301,6 +301,8 @@
 {%- comment -%} EMBALAGEM DE PRESENTE (10/11/2026): caixinha na sacola, 1 por pedido. Produto: embalagem-de-presente {%- endcomment -%}
 {%- assign gift_prod = all_products['embalagem-de-presente'] -%}
 {%- assign gift_vid = gift_prod.selected_or_first_available_variant.id | default: 0 -%}
+{%- comment -%} BRINDE-GT (03/12/2026): barra e escolha do brinde (snippet gt-brinde) {%- endcomment -%}
+{% render 'gt-brinde' %}
 <div class="cart-drawer__overlay" id="cart-overlay"></div>
 
 <aside class="cart-drawer" id="cart-drawer">
@@ -414,6 +416,7 @@
         var html = '';
         cart.items.forEach(function(item) {
           if (giftCb && GIFT_ID && item.variant_id === GIFT_ID) return; /* embalagem aparece só como caixinha marcada */
+          if (window.GTBrinde && window.GTBrinde.ativo && window.GTBrinde.ehBrinde(item)) return; /* BRINDE-GT: o brinde aparece no bloco do topo */
           var variantText = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
           /* Shopify CDN: trocar tamanho na URL ou usar param &width= */
           var imgSrc = item.image || '';
@@ -446,7 +449,8 @@
           html += '</button></div>';
         });
 
-        itemsContainer.innerHTML = html;
+        itemsContainer.innerHTML = '<div id="gt-brinde-drawer"></div>' + html;
+        if (window.GTBrinde && window.GTBrinde.ativo) window.GTBrinde.render(cart, document.getElementById('gt-brinde-drawer'), { refresh: renderCart });
         totalEl.textContent = fmt(cart.total_price);
         footer.style.display = '';
         updateHeaderCount(cart.item_count);

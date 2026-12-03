@@ -297,9 +297,11 @@
     <div class="cart-page__layout">
       <!-- COLUNA ESQUERDA: Itens -->
       <div class="cart-page__items-col">
+        {%- comment -%} BRINDE-GT (03/12/2026): barra e escolha do brinde; o conteudo vem do snippet gt-brinde {%- endcomment -%}
+        <div id="gt-brinde-page"></div>
         <div class="cart-page__items" id="cart-page-items">
           {% for item in cart.items %}{% if gift_vid != 0 and item.variant.id == gift_vid %}{% continue %}{% endif %}
-            <div class="cart-page__item" data-line="{{ forloop.index }}" data-key="{{ item.key }}" data-vid="{{ item.variant.id }}">
+            <div class="cart-page__item" data-line="{{ forloop.index }}" data-key="{{ item.key }}" data-vid="{{ item.variant.id }}"{% if item.properties._brinde != blank %} data-brinde="1"{% endif %}>
               <a href="{{ item.url }}" class="cart-page__item-img-link">
                 {% if item.image %}
                   <img src="{{ item.image | img_url: '280x' }}" alt="{{ item.title }}" class="cart-page__item-img">
@@ -451,6 +453,16 @@
 
   /* SACOLA v2 (25/11/2026): a chave da linha muda quando um desconto automatico entra ou sai (ex.: Black Friday progressiva),
      entao a alteracao vai pelo id da VARIANTE e, na volta, todas as linhas e o resumo sao redesenhados a partir do carrinho. */
+  /* BRINDE-GT (03/12/2026): bloco do brinde no topo da sacola */
+  function gtBrinde(cart) {
+    if (!window.GTBrinde || !window.GTBrinde.ativo) return;
+    window.GTBrinde.render(cart, document.getElementById('gt-brinde-page'), { refresh: function() { location.reload(); } });
+  }
+  function gtBrindeIni() {
+    if (!window.GTBrinde || !window.GTBrinde.ativo) return;
+    fetch('/cart.js', { headers: { 'Accept': 'application/json' } }).then(function(r) { return r.json(); }).then(gtBrinde).catch(function() {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gtBrindeIni); else gtBrindeIni();
   function gtDe(it, row) {
     var de = parseInt(row.querySelector('.cart-page__item-price').getAttribute('data-de') || '0', 10) || 0;
     return Math.max(de, it.original_price || 0);
@@ -478,7 +490,8 @@
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i], vid = row.getAttribute('data-vid');
       var it = null;
-      for (var j = 0; j < cart.items.length; j++) { if (String(cart.items[j].variant_id) === vid) { it = cart.items[j]; break; } }
+      var rb = row.hasAttribute('data-brinde'); /* BRINDE-GT: a linha do brinde pode ter a mesma variante de uma peca comprada */
+      for (var j = 0; j < cart.items.length; j++) { var cj = cart.items[j]; if (String(cj.variant_id) === vid && !!(cj.properties && cj.properties._brinde) === rb) { it = cj; break; } }
       if (!it) { row.remove(); continue; }
       row.style.opacity = '1';
       row.setAttribute('data-key', it.key);
@@ -492,6 +505,7 @@
       var promoEl = row.querySelector('.cart-page__item-promo');
       if (promoEl) promoEl.textContent = (it.line_level_discount_allocations || []).map(function(al) { return al.discount_application ? al.discount_application.title : ''; }).filter(Boolean).join(' · ');
     }
+    gtBrinde(cart);
   }
 
   function updateItem(vid, qty) {
