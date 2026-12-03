@@ -76,6 +76,8 @@
     letter-spacing: 1px;
     text-shadow: 0 0 3px rgba(0,0,0,0.25);
   }
+  /* ETIQUETA PRE-VENDA AO VIVO: fica invisivel ate o estoque ser conferido (script no fim do card) */
+  .product-card__badge--prevenda[data-pv-vids]:not([data-pv-ok]) { visibility: hidden; }
 
   /* Wishlist heart */
   .product-card__wishlist {
@@ -390,7 +392,18 @@
         {%- endif -%}
       {%- endfor -%}
     {%- endunless -%}
-    {%- if gt_ispv -%}<span class="product-card__badge product-card__badge--prevenda">Pré-venda</span>{%- endif -%}
+    {%- comment -%} ETIQUETA PRE-VENDA AO VIVO (03/12/2026, Ale): a etiqueta so fica se algum tamanho COM ESTOQUE ainda sair da pre-venda; quando todos os tamanhos tem pronta entrega ela some. Aqui vao os tamanhos candidatos (com estoque e data futura); o script no fim do card confere o estoque por local, igual a pagina do produto. {%- endcomment -%}
+    {%- assign gt_pv_vids = '' -%}
+    {%- if gt_ispv -%}
+      {%- assign gt_now3 = 'now' | date: '%s' | plus: 0 -%}
+      {%- for gt_v in product.variants -%}
+        {%- unless gt_v.available -%}{%- continue -%}{%- endunless -%}
+        {%- assign gt_d1 = gt_v.metafields.custom.pre_venda_data.value | date: '%s' | plus: 0 -%}
+        {%- assign gt_d2 = gt_v.metafields.custom.pre_venda_data_2.value | date: '%s' | plus: 0 -%}
+        {%- if gt_d1 > gt_now3 or gt_d2 > gt_now3 -%}{%- assign gt_pv_vids = gt_pv_vids | append: gt_v.id | append: ',' -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if gt_ispv -%}<span class="product-card__badge product-card__badge--prevenda" data-pv-vids="{{ gt_pv_vids }}">Pré-venda</span>{%- endif -%}
 
     <button class="product-card__wishlist" aria-label="Adicionar aos favoritos">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -494,6 +507,45 @@ function pcHydrate(track, n) {
   function obs(){ var ts = document.querySelectorAll('.pc-mtrack:not([data-gt-io])'); for (var k = 0; k < ts.length; k++) { ts[k].setAttribute('data-gt-io', '1'); ioLonge.observe(ts[k]); ioPerto.observe(ts[k]); } }
   if (document.readyState !== 'loading') obs(); else document.addEventListener('DOMContentLoaded', obs);
   document.addEventListener('gt:cards', obs);
+})();
+/* ETIQUETA PRE-VENDA AO VIVO (03/12/2026, Ale): confere o estoque por local (mesma consulta da pagina do produto e da sacola).
+   A etiqueta fica so se algum tamanho com estoque ainda sair da pre-venda; se todos tem pronta entrega, ela some. Resposta vale 10 min por tamanho. */
+(function(){
+  if (window.__gtPv) return; window.__gtPv = 1;
+  var URL_PV = 'https://qherrkxzkxopoprglybj.supabase.co/functions/v1/estoque-prazo?v=', MEM = {}, TTL = 600000, SEL = '.product-card__badge--prevenda[data-pv-vids]:not([data-pv-ok])', timer = null;
+  function lembra(id) {
+    if (id in MEM) return MEM[id];
+    try { var s = sessionStorage.getItem('gtpv_' + id); if (s) { var p = s.split('|'); if (Date.now() - parseInt(p[0], 10) < TTL) return (MEM[id] = p[1] === '1'); } } catch (e) {}
+    return null;
+  }
+  function grava(id, pv) { MEM[id] = pv; try { sessionStorage.setItem('gtpv_' + id, Date.now() + '|' + (pv ? '1' : '0')); } catch (e) {} }
+  function ids(b) { return (b.getAttribute('data-pv-vids') || '').split(',').filter(Boolean); }
+  function decide(b) {
+    var l = ids(b), pv = false, falta = false;
+    for (var i = 0; i < l.length; i++) { var r = lembra(l[i]); if (r === null) falta = true; else if (r) pv = true; }
+    if (pv) { b.setAttribute('data-pv-ok', '1'); return true; }
+    if (!falta) { b.parentNode && b.parentNode.removeChild(b); return true; }
+    return false;
+  }
+  function fecha() { var bs = document.querySelectorAll(SEL); for (var i = 0; i < bs.length; i++) decide(bs[i]); }
+  function roda() {
+    var bs = document.querySelectorAll(SEL), pend = {}, lista = [];
+    for (var i = 0; i < bs.length; i++) {
+      if (decide(bs[i])) continue;
+      ids(bs[i]).forEach(function(id) { if (lembra(id) === null && !pend[id]) { pend[id] = 1; lista.push(id); } });
+    }
+    while (lista.length) (function(l) {
+      fetch(URL_PV + l.join(','), { cache: 'no-store' }).then(function(r) { return r.json(); }).then(function(j) {
+        if (!j || j.erro) throw new Error('pv');
+        l.forEach(function(id) { var q = j[id]; grava(id, !!(q && q.tracked && (q.proximoTipo === 'pv1' || q.proximoTipo === 'pv2'))); });
+        fecha();
+      }).catch(function() { l.forEach(function(id) { if (!(id in MEM)) MEM[id] = true; }); fecha(); }); /* consulta falhou: vale a regra antiga (pela data) */
+    })(lista.splice(0, 40));
+  }
+  function agenda() { if (timer) clearTimeout(timer); timer = setTimeout(roda, 150); }
+  if (document.readyState !== 'loading') roda(); else document.addEventListener('DOMContentLoaded', roda);
+  document.addEventListener('gt:cards', agenda);
+  if ('MutationObserver' in window) { var mo = new MutationObserver(function() { if (document.querySelector(SEL)) agenda(); }); var liga = function() { mo.observe(document.body, { childList: true, subtree: true }); }; if (document.body) liga(); else document.addEventListener('DOMContentLoaded', liga); }
 })();
 function pcDots(track) {
   pcHydrate(track);
