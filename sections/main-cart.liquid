@@ -297,8 +297,6 @@
     <div class="cart-page__layout">
       <!-- COLUNA ESQUERDA: Itens -->
       <div class="cart-page__items-col">
-        {%- comment -%} BRINDE-GT (03/12/2026): barra e escolha do brinde; o conteudo vem do snippet gt-brinde {%- endcomment -%}
-        <div id="gt-brinde-page"></div>
         <div class="cart-page__items" id="cart-page-items">
           {% for item in cart.items %}{% if gift_vid != 0 and item.variant.id == gift_vid %}{% continue %}{% endif %}
             <div class="cart-page__item" data-line="{{ forloop.index }}" data-key="{{ item.key }}" data-vid="{{ item.variant.id }}"{% if item.properties._brinde != blank %} data-brinde="1"{% endif %}>
@@ -318,7 +316,7 @@
                 {%- assign it_de = item.variant.compare_at_price | default: 0 -%}
                 {%- if item.original_price > it_de -%}{%- assign it_de = item.original_price -%}{%- endif -%}
                 <span class="cart-page__item-price" data-de="{{ it_de }}">{% if it_de > item.final_price %}<s class="cart-page__item-de">{{ it_de | money }}</s> {% endif %}<span class="cart-page__item-por">{{ item.final_price | money }}</span></span>
-                <span class="cart-page__item-promo">{% for al in item.line_level_discount_allocations %}{{ al.discount_application.title }}{% unless forloop.last %} · {% endunless %}{% endfor %}</span>
+                <span class="cart-page__item-promo">{% for al in item.line_level_discount_allocations %}{% if al.amount == 0 %}{% continue %}{% endif %}{{ al.discount_application.title }}{% unless forloop.last %} · {% endunless %}{% endfor %}</span>
                 {% if item.variant.title != blank and item.variant.title != 'Default Title' %}
                   <span class="cart-page__item-variant">TAMANHO: {{ item.variant.title }}</span>
                 {% endif %}
@@ -347,6 +345,8 @@
             </div>
           {% endfor %}
         </div>
+        {%- comment -%} BRINDE-GT (03/12/2026): barra e escolha do brinde, abaixo das pecas; o conteudo vem do snippet gt-brinde {%- endcomment -%}
+        <div id="gt-brinde-page"></div>
       </div>
 
       <script>
@@ -453,7 +453,7 @@
 
   /* SACOLA v2 (25/11/2026): a chave da linha muda quando um desconto automatico entra ou sai (ex.: Black Friday progressiva),
      entao a alteracao vai pelo id da VARIANTE e, na volta, todas as linhas e o resumo sao redesenhados a partir do carrinho. */
-  /* BRINDE-GT (03/12/2026): bloco do brinde no topo da sacola */
+  /* BRINDE-GT (03/12/2026): bloco do brinde abaixo das pecas da sacola */
   function gtBrinde(cart) {
     if (!window.GTBrinde || !window.GTBrinde.ativo) return;
     window.GTBrinde.render(cart, document.getElementById('gt-brinde-page'), { refresh: function() { location.reload(); } });
@@ -503,7 +503,7 @@
         priceEl.innerHTML = (de > it.final_price ? '<s class="cart-page__item-de">' + fmt(de) + '</s> ' : '') + '<span class="cart-page__item-por">' + fmt(it.final_price) + '</span>';
       }
       var promoEl = row.querySelector('.cart-page__item-promo');
-      if (promoEl) promoEl.textContent = (it.line_level_discount_allocations || []).map(function(al) { return al.discount_application ? al.discount_application.title : ''; }).filter(Boolean).join(' · ');
+      if (promoEl) promoEl.textContent = (it.line_level_discount_allocations || []).map(function(al) { return al.amount > 0 && al.discount_application ? al.discount_application.title : ''; }).filter(Boolean).join(' · ');
     }
     gtBrinde(cart);
   }

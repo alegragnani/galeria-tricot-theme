@@ -416,7 +416,7 @@
         var html = '';
         cart.items.forEach(function(item) {
           if (giftCb && GIFT_ID && item.variant_id === GIFT_ID) return; /* embalagem aparece só como caixinha marcada */
-          if (window.GTBrinde && window.GTBrinde.ativo && window.GTBrinde.ehBrinde(item)) return; /* BRINDE-GT: o brinde aparece no bloco do topo */
+          if (window.GTBrinde && window.GTBrinde.ativo && window.GTBrinde.ehBrinde(item)) return; /* BRINDE-GT: o brinde aparece no bloco abaixo das pecas */
           var variantText = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
           /* Shopify CDN: trocar tamanho na URL ou usar param &width= */
           var imgSrc = item.image || '';
@@ -449,7 +449,7 @@
           html += '</button></div>';
         });
 
-        itemsContainer.innerHTML = '<div id="gt-brinde-drawer"></div>' + html;
+        itemsContainer.innerHTML = html + '<div id="gt-brinde-drawer"></div>';
         if (window.GTBrinde && window.GTBrinde.ativo) window.GTBrinde.render(cart, document.getElementById('gt-brinde-drawer'), { refresh: renderCart });
         totalEl.textContent = fmt(cart.total_price);
         footer.style.display = '';

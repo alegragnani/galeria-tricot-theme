@@ -1,5 +1,5 @@
 {%- comment -%}
-  BRINDE-GT v1 (03/12/2026, Ale): barra "faltam R$ X" + escolha do brinde na sacola (pagina e gaveta).
+  BRINDE-GT v2 (03/12/2026, Ale; bloco fica ABAIXO das pecas): barra "faltam R$ X" + escolha do brinde na sacola (pagina e gaveta).
   O desconto e do Shopify (compre X ganhe Y); aqui e so a vitrine: a linha do brinde entra com a propriedade _brinde.
   gtb_modo: 'desligado' = nada aparece | 'teste' = so aparece para quem abriu o site com ?brinde=CODIGO | 'ligado' = todo mundo
 {%- endcomment -%}
@@ -9,7 +9,8 @@
 {%- if gtb_modo != 'desligado' -%}
 <style>
   .gtb { font-family: 'Raleway', sans-serif; background: #faf8f5; border: 1px solid #f0ede8; padding: 14px 16px; margin: 0 0 16px 0; color: #121212; }
-  .cart-drawer__items .gtb { margin: 16px 0 0 0; }
+  #gt-brinde-page.gtb { margin: 20px 0 0 0; }
+  .cart-drawer__items .gtb { margin: 16px 0; }
   .gtb:empty { display: none; }
   .cart-page__item[data-brinde] { display: none; } /* a linha do brinde aparece no bloco, nao na lista */
   .gtb__msg { font-size: 13px; letter-spacing: 0.3px; line-height: 1.4; }
