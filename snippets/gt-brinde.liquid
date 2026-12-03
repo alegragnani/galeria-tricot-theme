@@ -36,7 +36,7 @@
   .gtb__teste button { background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 </style>
 <script>
-/* BRINDE-GT v3 */
+/* BRINDE-GT v3.1 */
 (function() {
   var MODO = {{ gtb_modo | json }}, MIN = {{ gtb_min }}, COL = {{ gtb_colecao | json }};
   var K = 'gt_brinde_teste', KA = 'gt_brinde_aviso', KN = 'gt_brinde_n', ORD = ['PP', 'P', 'M', 'G', 'GG'];
@@ -150,9 +150,11 @@
     });
   }
   function poeBrinde(vid) { return post('/cart/add.js', { items: [{ id: vid, quantity: 1, properties: { _brinde: 'sim' } }] }); }
+  /* a cliente ve so o tipo da peca ("Top de tricot"), sem modelo nem cor (Ale, 03/12/2026) */
+  function nomeCurto(t) { t = String(t || '').trim(); var m = t.match(/^(.*?)\s+tricot(\s|$)/i); return (m && m[1] ? m[1] : t.split(' ')[0]) + ' de tricot'; }
   function cartao(foto, titulo, meio) {
     return '<div class="gtb__escolhido">' + (foto ? '<img class="gtb__img" src="' + esc(img(foto, 220)) + '" alt="">' : '') +
-      '<div class="gtb__escolhido-info"><span class="gtb__nome">' + esc(titulo) + '</span>' + meio + '</div></div>';
+      '<div class="gtb__escolhido-info"><span class="gtb__nome">' + esc(nomeCurto(titulo)) + '</span>' + meio + '</div></div>';
   }
 
   function render(cart, el, ctx) {
