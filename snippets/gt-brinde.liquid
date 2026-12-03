@@ -1,5 +1,6 @@
 {%- comment -%}
-  BRINDE-GT v2 (03/12/2026, Ale; bloco fica ABAIXO das pecas): barra "faltam R$ X" + escolha do brinde na sacola (pagina e gaveta).
+  BRINDE-GT v3 (03/12/2026, Ale): barra "faltam R$ X" + brinde na sacola (pagina e gaveta), ABAIXO das pecas.
+  v3: a cliente NAO escolhe: a loja escolhe a peca (ordem da colecao de brindes) e o tamanho vem da sacola; foto still.
   O desconto e do Shopify (compre X ganhe Y); aqui e so a vitrine: a linha do brinde entra com a propriedade _brinde.
   gtb_modo: 'desligado' = nada aparece | 'teste' = so aparece para quem abriu o site com ?brinde=CODIGO | 'ligado' = todo mundo
 {%- endcomment -%}
@@ -18,34 +19,27 @@
   .gtb__bar { height: 6px; background: #ebe6de; margin-top: 10px; overflow: hidden; }
   .gtb__bar span { display: block; height: 100%; background: #B3883D; transition: width 0.4s ease; }
   .gtb__aviso { font-size: 12px; color: #a0522d; margin-bottom: 8px; }
-  .gtb__lista { display: flex; gap: 12px; overflow-x: auto; margin-top: 12px; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
-  .gtb__card { flex: 0 0 138px; width: 138px; display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
-  .gtb__img { width: 138px; height: 184px; object-fit: cover; display: block; background: #f0ede8; }
-  .gtb__nome { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.35; min-height: 30px; }
-  .gtb__tams { display: flex; flex-wrap: wrap; gap: 4px; }
-  .gtb__tam { min-width: 30px; height: 28px; padding: 0 6px; border: 1px solid #e0ddd8; background: #fff; font-family: 'Raleway', sans-serif; font-size: 11px; font-weight: 600; color: #545454; cursor: pointer; }
-  .gtb__tam.is-on { border-color: #4A3222; background: #4A3222; color: #fff; }
-  .gtb__obs { font-size: 10.5px; color: #8a8a8a; min-height: 13px; }
-  .gtb__btn { margin-top: auto; height: 34px; border: 1px solid #4A3222; background: #4A3222; color: #fff; font-family: 'Raleway', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background 0.2s, border-color 0.2s, opacity 0.2s; }
-  .gtb__btn.is-off { background: #fff; color: #8a8a8a; border-color: #e0ddd8; cursor: default; }
-  .gtb__btn.is-loading { background: #B3883D; border-color: #B3883D; color: #fff; cursor: wait; }
-  .gtb.is-busy .gtb__btn:not(.is-loading), .gtb.is-busy .gtb__tam, .gtb.is-busy .gtb__link { opacity: 0.45; pointer-events: none; }
-  .gtb__escolhido { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
-  .gtb__escolhido .gtb__img { width: 60px; height: 80px; flex-shrink: 0; }
-  .gtb__escolhido-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .gtb__escolhido { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
+  .gtb__img { width: 72px; height: 96px; flex-shrink: 0; object-fit: contain; display: block; background: #fff; }
+  .gtb__escolhido-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .gtb__nome { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.35; }
   .gtb__tam-txt { font-size: 11px; color: #8a8a8a; text-transform: uppercase; letter-spacing: 0.3px; }
   .gtb__gratis { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #B3883D; }
-  .gtb__link { background: none; border: none; padding: 4px 0; font-family: 'Raleway', sans-serif; font-size: 12px; color: #545454; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
-  .gtb__link.is-loading { color: #B3883D; cursor: wait; }
+  .gtb__tams { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .gtb__tam { min-width: 36px; height: 32px; padding: 0 8px; border: 1px solid #4A3222; background: #fff; font-family: 'Raleway', sans-serif; font-size: 12px; font-weight: 600; color: #4A3222; cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s; }
+  .gtb__tam:hover { background: #4A3222; color: #fff; }
+  .gtb.is-busy .gtb__tam { opacity: 0.45; pointer-events: none; }
+  .gtb.is-busy .gtb__tam.is-loading { opacity: 1; background: #B3883D; border-color: #B3883D; color: #fff; cursor: wait; }
   .gtb__erro { font-size: 12px; color: #b3261e; margin-top: 8px; }
+  .gtb__erro:empty { display: none; }
   .gtb__teste { font-size: 10.5px; color: #8a8a8a; margin-top: 10px; }
   .gtb__teste button { background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 </style>
 <script>
-/* BRINDE-GT v1 */
+/* BRINDE-GT v3 */
 (function() {
   var MODO = {{ gtb_modo | json }}, MIN = {{ gtb_min }}, COL = {{ gtb_colecao | json }};
-  var K = 'gt_brinde_teste', KA = 'gt_brinde_aviso', ORD = ['PP', 'P', 'M', 'G', 'GG'];
+  var K = 'gt_brinde_teste', KA = 'gt_brinde_aviso', KN = 'gt_brinde_n', ORD = ['PP', 'P', 'M', 'G', 'GG'];
   var code = null;
   if (MODO === 'teste') {
     try {
@@ -56,7 +50,7 @@
     if (code && !/^[A-Za-z0-9_-]{3,40}$/.test(code)) code = null;
   }
   var ativo = MODO === 'ligado' || (MODO === 'teste' && !!code);
-  var prodP = null, tentativas = 0, tentouCodigo = false;
+  var prodP = null, tentativas = 0, tentouCodigo = false, ocupado = false, desistiu = false;
 
   function fmt(c) { return 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
@@ -68,6 +62,8 @@
   function ehBrinde(it) { return !!(it && it.properties && it.properties._brinde); }
   function saiuGratis(it) { return it.original_line_price > 0 && it.final_line_price === 0; }
   function tam(t) { t = String(t || '').toUpperCase().trim(); return ORD.indexOf(t) > -1 ? t : ''; }
+  function nAuto() { try { return parseInt(sessionStorage.getItem(KN) || '0', 10) || 0; } catch (e) { return 0; } }
+  function setAuto(n) { try { if (n) sessionStorage.setItem(KN, String(n)); else sessionStorage.removeItem(KN); } catch (e) {} }
 
   function estado(cart) {
     var s = { pago: 0, brindes: [], gratis: null, pref: '' }, cont = {};
@@ -84,6 +80,18 @@
     return s;
   }
 
+  /* foto still = a foto so da peca: o arquivo que nao e Principal/Costas/Adicional... e tem o nome mais curto */
+  function still(imgs) {
+    var best = '', bl = 1e9;
+    (imgs || []).forEach(function(im) {
+      var f = String(im.src || '').split('/').pop().split('?')[0]
+        .replace(/\.(jpe?g|png|webp)$/i, '').replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, '').replace(/_(jpe?g|png|webp)$/i, '');
+      if (!f || /principal|costas|adicional|detalhe|pashimina|---/i.test(f)) return;
+      if (f.length < bl) { bl = f.length; best = im.src; }
+    });
+    return best || (imgs && imgs[0] ? imgs[0].src : '');
+  }
+
   function produtos() {
     if (!prodP) {
       prodP = fetch('/collections/' + COL + '/products.json?limit=250', { headers: { 'Accept': 'application/json' } })
@@ -91,7 +99,7 @@
         .then(function(j) {
           return (j.products || []).map(function(p) {
             return {
-              id: p.id, titulo: p.title, foto: p.images && p.images[0] ? p.images[0].src : '',
+              id: p.id, titulo: p.title, foto: still(p.images),
               vars: (p.variants || []).filter(function(v) { return v.available; }).map(function(v) { return { id: v.id, t: String(v.option1 || v.title || '').toUpperCase() === 'DEFAULT TITLE' ? 'U' : (v.option1 || v.title) }; })
             };
           }).filter(function(p) { return p.vars.length > 0; });
@@ -101,17 +109,23 @@
     return prodP;
   }
 
-  /* tamanho que vem marcado: o da sacola; se nao tiver, o vizinho mais perto (empate = o maior); sem pista = cliente escolhe */
-  function melhor(vars, pref) {
-    if (vars.length === 1) return vars[0];
-    if (!pref) return null;
-    var ip = ORD.indexOf(pref), best = null, bd = 99;
-    vars.forEach(function(v) {
-      var i = ORD.indexOf(tam(v.t)); if (i < 0) return;
-      var d = Math.abs(i - ip);
-      if (d < bd || (d === bd && best && i > ORD.indexOf(tam(best.t)))) { bd = d; best = v; }
-    });
-    return best;
+  /* quem escolhe o brinde e a loja: a ORDEM DA COLECAO decide a peca. Tamanho: o mais comprado na sacola (peca de tamanho unico serve);
+     se nenhuma peca tem esse tamanho, o vizinho (primeiro o maior, depois o menor). Sem pista de tamanho, so o tamanho e perguntado. */
+  function candidatos(lista, pref) {
+    var out = [];
+    if (!pref) { if (lista[0] && lista[0].vars.length === 1) out.push({ p: lista[0], v: lista[0].vars[0] }); return out; }
+    var ip = ORD.indexOf(pref);
+    function passa(i, unico) {
+      if (i < 0 || i >= ORD.length) return;
+      lista.forEach(function(p) {
+        var achou = null;
+        p.vars.forEach(function(v) { if (!achou && tam(v.t) === ORD[i]) achou = v; });
+        if (!achou && unico && p.vars.length === 1 && !tam(p.vars[0].t)) achou = p.vars[0];
+        if (achou) out.push({ p: p, v: achou });
+      });
+    }
+    passa(ip, true); passa(ip + 1, false); passa(ip - 1, false);
+    return out;
   }
 
   function rodape() {
@@ -121,10 +135,7 @@
     var a = ''; try { a = sessionStorage.getItem(KA) || ''; sessionStorage.removeItem(KA); } catch (e) {}
     return a ? '<div class="gtb__aviso">' + esc(a) + '</div>' : '';
   }
-  function trava(el, btn, txt) {
-    el.classList.add('is-busy');
-    if (btn) { btn.classList.add('is-loading'); btn.disabled = true; if (txt) btn.textContent = txt; }
-  }
+  function limpa(el) { el.innerHTML = ''; el.classList.remove('gtb'); }
   function tiraBrindes(itens) {
     var up = {}; itens.forEach(function(it) { up[it.key] = 0; });
     return post('/cart/update.js', { updates: up });
@@ -138,104 +149,103 @@
       return post('/cart/update.js', { discount: cs.join(',') });
     });
   }
+  function poeBrinde(vid) { return post('/cart/add.js', { items: [{ id: vid, quantity: 1, properties: { _brinde: 'sim' } }] }); }
+  function cartao(foto, titulo, meio) {
+    return '<div class="gtb__escolhido">' + (foto ? '<img class="gtb__img" src="' + esc(img(foto, 220)) + '" alt="">' : '') +
+      '<div class="gtb__escolhido-info"><span class="gtb__nome">' + esc(titulo) + '</span>' + meio + '</div></div>';
+  }
 
   function render(cart, el, ctx) {
     if (!ativo || !el || !cart || !cart.items) return;
     ctx = ctx || {};
     var refresh = ctx.refresh || function() { location.reload(); };
-    el.classList.add('gtb'); el.classList.remove('is-busy');
+    el.classList.add('gtb');
+    if (ocupado) return;
+    el.classList.remove('is-busy');
     var s = estado(cart);
 
     /* brinde na sacola que nao saiu de graca (pedido caiu abaixo do minimo, promocao acabou...): sai da sacola para a cliente nao pagar sem querer */
     if (s.brindes.length && !s.gratis) {
-      if (tentativas >= 3) { el.innerHTML = ''; el.classList.remove('gtb'); return; }
+      if (tentativas >= 3) { limpa(el); return; }
       tentativas++;
       if (code && s.pago >= MIN && !tentouCodigo) { tentouCodigo = true; poeCodigo().then(refresh, refresh); return; }
-      try { sessionStorage.setItem(KA, 'O brinde saiu da sacola porque o pedido ficou abaixo de ' + fmt(MIN) + '.'); } catch (e) {}
+      if (s.pago < MIN) { try { sessionStorage.setItem(KA, 'O brinde saiu da sacola porque o pedido ficou abaixo de ' + fmt(MIN) + '.'); } catch (e) {} }
+      else desistiu = true;
       tiraBrindes(s.brindes).then(refresh, refresh);
       return;
     }
-    /* mais de um brinde escolhido: fica so o primeiro */
+    /* mais de um brinde: fica so o primeiro */
     if (s.brindes.length > 1 && tentativas < 3) { tentativas++; tiraBrindes(s.brindes.slice(1)).then(refresh, refresh); return; }
 
+    var marca = el.__gtb = (el.__gtb || 0) + 1;
     el.onclick = function(e) {
       var t = e.target.closest ? e.target.closest('[data-a],[data-v]') : null;
       if (!t || el.classList.contains('is-busy')) return;
-      var a = t.getAttribute('data-a');
-      if (t.hasAttribute('data-v') && !a) {
-        var card = t.closest('.gtb__card');
-        card.querySelectorAll('.gtb__tam').forEach(function(b) { b.classList.toggle('is-on', b === t); });
-        var bt = card.querySelector('.gtb__btn'); bt.classList.remove('is-off'); bt.textContent = 'QUERO ESSE';
+      if (t.getAttribute('data-a') === 'sair') {
+        try { localStorage.removeItem(K); } catch (e2) {}
+        el.classList.add('is-busy');
+        (s.brindes.length ? tiraBrindes(s.brindes) : Promise.resolve()).then(function() { location.reload(); }, function() { location.reload(); });
         return;
       }
-      if (a === 'add') {
-        var c2 = t.closest('.gtb__card'), on = c2.querySelector('.gtb__tam.is-on');
-        if (!on) return;
-        var vid = parseInt(on.getAttribute('data-v'), 10);
-        trava(el, t, 'ADICIONANDO...');
-        poeCodigo()
-          .then(function() { return post('/cart/add.js', { items: [{ id: vid, quantity: 1, properties: { _brinde: 'sim' } }] }); })
+      if (t.hasAttribute('data-v')) { /* so quando a sacola nao da pista do tamanho */
+        var vid = parseInt(t.getAttribute('data-v'), 10);
+        el.classList.add('is-busy'); t.classList.add('is-loading'); t.disabled = true;
+        poeCodigo().then(function() { return poeBrinde(vid); })
           .then(function() { tentativas = 0; tentouCodigo = false; refresh(); })
           .catch(function() {
-            el.classList.remove('is-busy'); t.classList.remove('is-loading'); t.disabled = false; t.textContent = 'QUERO ESSE';
+            el.classList.remove('is-busy'); t.classList.remove('is-loading'); t.disabled = false;
             var er = el.querySelector('.gtb__erro'); if (er) er.textContent = 'Esse tamanho acabou de esgotar. Escolha outro, por favor.';
             prodP = null;
           });
-        return;
-      }
-      if (a === 'trocar') {
-        trava(el, t, 'Aguarde...');
-        tiraBrindes(s.brindes).then(refresh, refresh);
-        return;
-      }
-      if (a === 'sair') {
-        try { localStorage.removeItem(K); } catch (e2) {}
-        trava(el, t);
-        (s.brindes.length ? tiraBrindes(s.brindes) : Promise.resolve()).then(function() { location.reload(); }, function() { location.reload(); });
       }
     };
 
-    /* ja tem brinde */
+    /* brinde ja esta na sacola */
     if (s.gratis) {
+      setAuto(0);
       var g = s.gratis, vt = g.variant_title && g.variant_title !== 'Default Title' ? g.variant_title : '';
-      el.innerHTML = '<div class="gtb__msg"><b>Seu brinde</b></div>' +
-        '<div class="gtb__escolhido">' + (g.image ? '<img class="gtb__img" src="' + esc(img(g.image, 160)) + '" alt="">' : '') +
-        '<div class="gtb__escolhido-info"><span class="gtb__nome" style="min-height:0">' + esc(g.product_title) + '</span>' +
-        (vt ? '<span class="gtb__tam-txt">Tamanho: ' + esc(vt) + '</span>' : '') + '<span class="gtb__gratis">GRÁTIS</span></div>' +
-        (ehBrinde(g) ? '<button type="button" class="gtb__link" data-a="trocar">Trocar</button>' : '') + '</div>' + rodape();
+      var meio = (vt ? '<span class="gtb__tam-txt">Tamanho: ' + esc(vt) + '</span>' : '') + '<span class="gtb__gratis">GRÁTIS</span>';
+      var cab = '<div class="gtb__msg"><b>Você ganhou um brinde!</b></div>';
+      el.innerHTML = cab + cartao('', g.product_title, meio) + rodape();
+      produtos().then(function(lista) {
+        if (el.__gtb !== marca) return;
+        var foto = g.image || '';
+        lista.forEach(function(p) { if (p.id === g.product_id && p.foto) foto = p.foto; });
+        el.innerHTML = cab + cartao(foto, g.product_title, meio) + rodape();
+      });
       return;
     }
 
     /* ainda nao chegou no minimo */
     if (s.pago < MIN) {
+      setAuto(0); desistiu = false;
       var pct = Math.max(4, Math.min(100, Math.round(s.pago * 100 / MIN)));
       el.innerHTML = avisoHtml() + '<div class="gtb__msg">Faltam <b>' + fmt(MIN - s.pago) + '</b> para você ganhar um brinde</div>' +
         '<div class="gtb__bar"><span style="width:' + pct + '%"></span></div>' + rodape();
       return;
     }
 
-    /* chegou: escolhe o brinde */
-    el.innerHTML = '<div class="gtb__msg"><b>Você ganhou um brinde!</b> Carregando as opções...</div>' + rodape();
-    var marca = el.__gtb = (el.__gtb || 0) + 1;
+    /* chegou no minimo: o brinde entra sozinho */
+    if (desistiu || nAuto() >= 4) { limpa(el); return; }
+    el.innerHTML = '<div class="gtb__msg"><b>Você ganhou um brinde!</b> Colocando na sua sacola...</div>' + rodape();
+    ocupado = true;
     produtos().then(function(lista) {
-      if (el.__gtb !== marca) return;
-      if (!lista.length) { el.innerHTML = ''; el.classList.remove('gtb'); return; }
-      var cards = lista.map(function(p) {
-        var b = melhor(p.vars, s.pref);
-        return { p: p, b: b, exato: !!(b && s.pref && tam(b.t) === s.pref) };
-      });
-      cards.sort(function(x, y) { return (y.exato ? 1 : 0) - (x.exato ? 1 : 0); });
-      var h = '<div class="gtb__msg"><b>Você ganhou um brinde!</b> Escolha o seu:</div><div class="gtb__lista">';
-      cards.forEach(function(c) {
-        var p = c.p, b = c.b;
-        h += '<div class="gtb__card">' + (p.foto ? '<img class="gtb__img" loading="lazy" src="' + esc(img(p.foto, 300)) + '" alt="">' : '<div class="gtb__img"></div>') +
-          '<div class="gtb__nome">' + esc(p.titulo) + '</div><div class="gtb__tams">';
-        p.vars.forEach(function(v) { h += '<button type="button" class="gtb__tam' + (b && b.id === v.id ? ' is-on' : '') + '" data-v="' + v.id + '">' + esc(v.t) + '</button>'; });
-        h += '</div><div class="gtb__obs">' + (s.pref && b && !c.exato && p.vars.length > 1 ? 'Sem ' + esc(s.pref) + ' no momento' : '') + '</div>' +
-          '<button type="button" class="gtb__btn' + (b ? '' : ' is-off') + '" data-a="add">' + (b ? 'QUERO ESSE' : 'ESCOLHA O TAMANHO') + '</button></div>';
-      });
-      h += '</div><div class="gtb__erro"></div>' + rodape();
-      el.innerHTML = h;
+      if (!lista.length) { ocupado = false; desistiu = true; limpa(el); return; }
+      var cands = candidatos(lista, s.pref).slice(0, 6);
+      if (!cands.length) {
+        /* sem pista de tamanho: mostra a peca escolhida pela loja e pergunta so o tamanho */
+        ocupado = false;
+        var p = lista[0], h = '<div class="gtb__tam-txt">Escolha o tamanho:</div><div class="gtb__tams">';
+        p.vars.forEach(function(v) { h += '<button type="button" class="gtb__tam" data-v="' + v.id + '">' + esc(v.t) + '</button>'; });
+        el.innerHTML = '<div class="gtb__msg"><b>Você ganhou um brinde!</b></div>' + cartao(p.foto, p.titulo, h + '</div>') + '<div class="gtb__erro"></div>' + rodape();
+        return;
+      }
+      setAuto(nAuto() + 1);
+      function tenta(i) {
+        if (i >= cands.length) { ocupado = false; desistiu = true; limpa(el); return; }
+        poeBrinde(cands[i].v.id).then(function() { ocupado = false; tentativas = 0; tentouCodigo = false; refresh(); }, function() { tenta(i + 1); });
+      }
+      poeCodigo().then(function() { tenta(0); }, function() { tenta(0); });
     });
   }
 
