@@ -298,7 +298,17 @@
       <!-- COLUNA ESQUERDA: Itens -->
       <div class="cart-page__items-col">
         <div class="cart-page__items" id="cart-page-items">
+          {%- comment -%} LINHA UNICA POR PECA (03/12/2026): com promocao "compre e ganhe" o Shopify parte a mesma peca em duas linhas; aqui elas viram uma so, com a quantidade somada {%- endcomment -%}
+          {%- assign gt_vistos = ',' -%}
           {% for item in cart.items %}{% if gift_vid != 0 and item.variant.id == gift_vid %}{% continue %}{% endif %}
+            {%- assign gt_qtd = item.quantity -%}
+            {%- if item.properties._brinde == blank -%}
+              {%- assign gt_chave = ',' | append: item.variant.id | append: ',' -%}
+              {%- if gt_vistos contains gt_chave -%}{%- continue -%}{%- endif -%}
+              {%- assign gt_vistos = gt_vistos | append: item.variant.id | append: ',' -%}
+              {%- assign gt_qtd = 0 -%}
+              {%- for o in cart.items -%}{%- if o.variant.id == item.variant.id and o.properties._brinde == blank -%}{%- assign gt_qtd = gt_qtd | plus: o.quantity -%}{%- endif -%}{%- endfor -%}
+            {%- endif -%}
             <div class="cart-page__item" data-line="{{ forloop.index }}" data-key="{{ item.key }}" data-vid="{{ item.variant.id }}"{% if item.properties._brinde != blank %} data-brinde="1"{% endif %}>
               <a href="{{ item.url }}" class="cart-page__item-img-link">
                 {% if item.image %}
@@ -327,11 +337,11 @@
                   {%- assign hoje_ts = 'now' | date: '%s' | plus: 0 -%}
                   {%- if it_ts > hoje_ts -%}{%- assign it_pv = item.variant.metafields.custom.pre_venda_data.value | date: '%Y-%m-%d' -%}{%- endif -%}
                 {%- endif -%}
-                <span class="cart-page__item-entrega{% if it_pv != '' %} cart-page__item-entrega--pv{% endif %}" data-variant-id="{{ item.variant.id }}" data-qty="{{ item.quantity }}" data-prevenda-data="{{ it_pv }}">{% if it_pv != '' %}Pré-venda · envio a partir de {{ it_pv | date: '%d/%m' }}{% else %}Pronta entrega{% endif %}</span>
+                <span class="cart-page__item-entrega{% if it_pv != '' %} cart-page__item-entrega--pv{% endif %}" data-variant-id="{{ item.variant.id }}" data-qty="{{ gt_qtd }}" data-prevenda-data="{{ it_pv }}">{% if it_pv != '' %}Pré-venda · envio a partir de {{ it_pv | date: '%d/%m' }}{% else %}Pronta entrega{% endif %}</span>
 
                 <div class="cart-page__item-qty">
                   <button class="cart-page__qty-btn" data-action="decrease" aria-label="Diminuir">−</button>
-                  <span class="cart-page__qty-val">{{ item.quantity }}</span>
+                  <span class="cart-page__qty-val">{{ gt_qtd }}</span>
                   <button class="cart-page__qty-btn" data-action="increase" aria-label="Aumentar">+</button>
                 </div>
               </div>
@@ -496,7 +506,8 @@
       row.style.opacity = '1';
       row.setAttribute('data-key', it.key);
       var rm = row.querySelector('.cart-page__item-remove'); if (rm) rm.setAttribute('data-key', it.key);
-      var valEl = row.querySelector('.cart-page__qty-val'); if (valEl) valEl.textContent = it.quantity;
+      var qt = 0; cart.items.forEach(function(x) { if (String(x.variant_id) === vid && !!(x.properties && x.properties._brinde) === rb) qt += x.quantity; });
+      var valEl = row.querySelector('.cart-page__qty-val'); if (valEl) valEl.textContent = qt;
       var priceEl = row.querySelector('.cart-page__item-price');
       if (priceEl) {
         var de = gtDe(it, row);
@@ -512,12 +523,13 @@
     var row = container.querySelector('[data-vid="' + vid + '"]');
     if (row) row.style.opacity = '0.5';
 
-    fetch('/cart/change.js', {
+    /* LINHA UNICA POR PECA: gtMudaTotal (definida na gaveta) acerta o TOTAL da peca mesmo quando o Shopify partiu a linha em duas */
+    (window.gtMudaTotal ? window.gtMudaTotal(vid, qty) : fetch('/cart/change.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: String(vid), quantity: qty })
     })
-    .then(function(r) { return r.json(); })
+    .then(function(r) { return r.json(); }))
     .then(function(cart) {
       /* resposta de erro (sem estoque para aumentar, linha nao encontrada...): recarrega em vez de mostrar valor quebrado */
       if (!cart || !cart.items || typeof cart.total_price !== 'number') { location.reload(); return; }

@@ -370,6 +370,19 @@
     return 'R$ ' + (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
   }
 
+  /* LINHA UNICA POR PECA (03/12/2026): com promocao "compre e ganhe" o Shopify parte a mesma peca em duas linhas.
+     gtMudaTotal acerta a quantidade TOTAL da peca (sem mexer na linha de presente) e devolve a sacola. Usada aqui e na pagina da sacola. */
+  window.gtMudaTotal = function(vid, qty) {
+    return fetch('/cart.js', { headers: { 'Accept': 'application/json' } }).then(function(r) { return r.json(); }).then(function(c) {
+      var up = {}, n = 0;
+      (c.items || []).forEach(function(it) {
+        if (String(it.variant_id) === String(vid) && !(it.properties && it.properties._brinde)) { up[it.key] = n === 0 ? qty : 0; n++; }
+      });
+      if (!n) return c;
+      return fetch('/cart/update.js', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ updates: up }) }).then(function(r) { return r.json(); });
+    });
+  };
+
   window.openCartDrawer = function() {
     renderCart();
     drawer.classList.add('is-open');
@@ -413,8 +426,18 @@
         if (giftCb) giftCb.checked = !!giftItem;
         giftBusy(false);
 
+        /* LINHA UNICA POR PECA: junta as linhas da mesma peca, somando quantidade e valor */
+        var itens = [], porVar = {};
+        cart.items.forEach(function(it) {
+          var k = (it.properties && it.properties._brinde) ? null : 'v' + it.variant_id;
+          if (k && porVar[k]) { porVar[k].quantity += it.quantity; porVar[k].final_line_price += it.final_line_price; return; }
+          var c = {}; for (var p in it) c[p] = it[p];
+          if (k) porVar[k] = c;
+          itens.push(c);
+        });
+
         var html = '';
-        cart.items.forEach(function(item) {
+        itens.forEach(function(item) {
           if (giftCb && GIFT_ID && item.variant_id === GIFT_ID) return; /* embalagem aparece só como caixinha marcada */
           if (window.GTBrinde && window.GTBrinde.ativo && window.GTBrinde.ehBrinde(item)) return; /* BRINDE-GT: o brinde aparece no bloco abaixo das pecas */
           var variantText = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
@@ -440,11 +463,11 @@
             html += '<span class="cart-drawer-item__variant">TAMANHO: ' + variantText + '</span>';
           }
           html += '<div class="cart-drawer-item__qty">';
-          html += '<button class="cart-drawer-item__qty-btn" data-key="' + item.key + '" data-qty="' + (item.quantity - 1) + '" onclick="updateCartItem(this)">−</button>';
+          html += '<button class="cart-drawer-item__qty-btn" data-key="' + item.key + '" data-vid="' + item.variant_id + '" data-qty="' + (item.quantity - 1) + '" onclick="updateCartItem(this)">−</button>';
           html += '<span class="cart-drawer-item__qty-val">' + item.quantity + '</span>';
-          html += '<button class="cart-drawer-item__qty-btn" data-key="' + item.key + '" data-qty="' + (item.quantity + 1) + '" onclick="updateCartItem(this)">+</button>';
+          html += '<button class="cart-drawer-item__qty-btn" data-key="' + item.key + '" data-vid="' + item.variant_id + '" data-qty="' + (item.quantity + 1) + '" onclick="updateCartItem(this)">+</button>';
           html += '</div></div>';
-          html += '<button class="cart-drawer-item__remove" data-key="' + item.key + '" data-qty="0" onclick="updateCartItem(this)" aria-label="Remover">';
+          html += '<button class="cart-drawer-item__remove" data-key="' + item.key + '" data-vid="' + item.variant_id + '" data-qty="0" onclick="updateCartItem(this)" aria-label="Remover">';
           html += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>';
           html += '</button></div>';
         });
@@ -462,12 +485,13 @@
     var qty = parseInt(btn.getAttribute('data-qty'));
     btn.disabled = true;
 
-    fetch('/cart/change.js', {
+    var vid = btn.getAttribute('data-vid');
+    (vid ? window.gtMudaTotal(vid, qty) : fetch('/cart/change.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: key, quantity: qty })
     })
-    .then(function(r) { return r.json(); })
+    .then(function(r) { return r.json(); }))
     .then(function() { renderCart(); })
     .catch(function() { btn.disabled = false; });
   };
