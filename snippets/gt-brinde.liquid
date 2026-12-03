@@ -1,45 +1,54 @@
 {%- comment -%}
-  BRINDE-GT v3 (03/12/2026, Ale): barra "faltam R$ X" + brinde na sacola (pagina e gaveta), ABAIXO das pecas.
-  v3: a cliente NAO escolhe: a loja escolhe a peca (ordem da colecao de brindes) e o tamanho vem da sacola; foto still.
-  O desconto e do Shopify (compre X ganhe Y); aqui e so a vitrine: a linha do brinde entra com a propriedade _brinde.
+  BRINDE-GT v4 (03/12/2026, Ale): presentes na sacola (pagina e gaveta), ABAIXO das pecas.
+  v4: 3 degraus que SOMAM (1, 2 ou 3 presentes), SURPRESA (aparece so "Presente 1/2/3" com uma figurinha, sem nome/foto/tamanho),
+      sem aviso de "faltam R$ X" (gtb_barra = false), e o presente seguinte e o PAR do anterior quando existir (top + saia do mesmo modelo/cor).
+  A loja escolhe a peca (ordem das colecoes de brindes) e o tamanho vem da sacola. O desconto e do Shopify (compre X ganhe Y, um por degrau,
+  com quantidade 1/2/3 - eles NAO somam entre si, vale o maior). A linha do presente entra com a propriedade _brinde = numero do degrau.
   gtb_modo: 'desligado' = nada aparece | 'teste' = so aparece para quem abriu o site com ?brinde=CODIGO | 'ligado' = todo mundo
 {%- endcomment -%}
 {%- assign gtb_modo = 'teste' -%}
-{%- assign gtb_min = 150000 -%}
-{%- assign gtb_colecao = 'brindes-grupo-a' -%}
+{%- assign gtb_barra = false -%}
 {%- if gtb_modo != 'desligado' -%}
 <style>
-  .gtb { font-family: 'Raleway', sans-serif; background: #faf8f5; border: 1px solid #f0ede8; padding: 14px 16px; margin: 0 0 16px 0; color: #121212; }
+  .gtb { font-family: 'Raleway', sans-serif; background: #faf8f5; border: 1px solid #f0ede8; padding: 12px 16px; margin: 0 0 16px 0; color: #121212; }
   #gt-brinde-page.gtb { margin: 20px 0 0 0; }
   .cart-drawer__items .gtb { margin: 16px 0; }
   .gtb:empty { display: none; }
-  .cart-page__item[data-brinde] { display: none; } /* a linha do brinde aparece no bloco, nao na lista */
-  .gtb__msg { font-size: 13px; letter-spacing: 0.3px; line-height: 1.4; }
+  .cart-page__item[data-brinde] { display: none; } /* a linha do presente aparece no bloco, nao na lista */
+  .gtb__msg { font-size: 13px; letter-spacing: 0.3px; line-height: 1.4; padding: 4px 0; }
   .gtb__msg b { font-weight: 700; color: #4A3222; }
-  .gtb__bar { height: 6px; background: #ebe6de; margin-top: 10px; overflow: hidden; }
+  .gtb__bar { height: 6px; background: #ebe6de; margin: 6px 0 4px; overflow: hidden; }
   .gtb__bar span { display: block; height: 100%; background: #B3883D; transition: width 0.4s ease; }
-  .gtb__aviso { font-size: 12px; color: #a0522d; margin-bottom: 8px; }
-  .gtb__escolhido { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
-  .gtb__img { width: 72px; height: 96px; flex-shrink: 0; object-fit: contain; display: block; background: #fff; }
-  .gtb__escolhido-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .gtb__nome { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.35; }
-  .gtb__tam-txt { font-size: 11px; color: #8a8a8a; text-transform: uppercase; letter-spacing: 0.3px; }
+  .gtb__aviso { font-size: 12px; color: #a0522d; padding: 4px 0; }
+  .gtb__linha { display: flex; gap: 14px; align-items: center; padding: 8px 0; }
+  .gtb__linha + .gtb__linha { border-top: 1px solid #f0ede8; }
+  .gtb__fig { width: 56px; height: 56px; flex-shrink: 0; background: #fff; display: flex; align-items: center; justify-content: center; }
+  .gtb__fig svg { width: 40px; height: 40px; display: block; }
+  .gtb__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .gtb__nome { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
   .gtb__gratis { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #B3883D; }
-  .gtb__tams { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .gtb__tam { min-width: 36px; height: 32px; padding: 0 8px; border: 1px solid #4A3222; background: #fff; font-family: 'Raleway', sans-serif; font-size: 12px; font-weight: 600; color: #4A3222; cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s; }
+  .gtb__tams { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 6px; }
+  .gtb__tam { min-width: 38px; height: 32px; padding: 0 8px; border: 1px solid #4A3222; background: #fff; font-family: 'Raleway', sans-serif; font-size: 12px; font-weight: 600; color: #4A3222; cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s; }
   .gtb__tam:hover { background: #4A3222; color: #fff; }
   .gtb.is-busy .gtb__tam { opacity: 0.45; pointer-events: none; }
   .gtb.is-busy .gtb__tam.is-loading { opacity: 1; background: #B3883D; border-color: #B3883D; color: #fff; cursor: wait; }
-  .gtb__erro { font-size: 12px; color: #b3261e; margin-top: 8px; }
-  .gtb__erro:empty { display: none; }
-  .gtb__teste { font-size: 10.5px; color: #8a8a8a; margin-top: 10px; }
+  .gtb__teste { font-size: 10.5px; color: #8a8a8a; padding: 4px 0; }
   .gtb__teste button { background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 </style>
 <script>
-/* BRINDE-GT v3.1 */
+/* BRINDE-GT v4 */
 (function() {
-  var MODO = {{ gtb_modo | json }}, MIN = {{ gtb_min }}, COL = {{ gtb_colecao | json }};
-  var K = 'gt_brinde_teste', KA = 'gt_brinde_aviso', KN = 'gt_brinde_n', ORD = ['PP', 'P', 'M', 'G', 'GG'];
+  var MODO = {{ gtb_modo | json }}, BARRA = {{ gtb_barra | json }};
+  /* degraus: valor minimo em centavos (pecas pagas, sem contar os presentes) e a colecao de onde sai o presente daquele degrau */
+  var DEGRAUS = [{ min: 150000, col: 'brindes-grupo-a' }, { min: 250000, col: 'brindes-grupo-b' }, { min: 400000, col: 'brindes-grupo-c' }];
+  var K = 'gt_brinde_teste', KA = 'gt_brinde_aviso', KN = 'gt_brinde_n', KT = 'gt_brinde_tam', ORD = ['PP', 'P', 'M', 'G', 'GG'];
+  var TOPS = ['top', 'regata', 'blusa', 'cropped', 'body', 'camisa', 'colete', 'casaco', 'jaqueta', 'cardigan', 'pullover', 'blazer', 't-shirt'];
+  var BOTS = ['saia', 'shorts', 'short', 'bermuda', 'calça'];
+  var FIGS = [
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="21" width="32" height="20" fill="#4A3222"/><rect x="6" y="14" width="36" height="8" fill="#5e4330"/><rect x="21" y="14" width="6" height="27" fill="#B3883D"/><path d="M24 14c-3-8-13-7-10-1 1 2 6 2 10 1zm0 0c3-8 13-7 10-1-1 2-6 2-10 1z" fill="#B3883D"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 18h26l3 23H8z" fill="#B3883D"/><path d="M18 19v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#4A3222" stroke-width="2.5" stroke-linecap="round"/><path d="M24 24.500l2.100 4.300 4.700.700-3.400 3.300.800 4.700-4.200-2.200-4.200 2.200.800-4.700-3.400-3.300 4.700-.700z" fill="#fff"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="11" width="30" height="30" rx="3" fill="#ead9c5"/><rect x="9" y="23" width="30" height="6" fill="#a0522d"/><rect x="21" y="11" width="6" height="30" fill="#a0522d"/><circle cx="24" cy="26" r="5.500" fill="#4A3222"/></svg>'
+  ];
   var code = null;
   if (MODO === 'teste') {
     try {
@@ -50,138 +59,177 @@
     if (code && !/^[A-Za-z0-9_-]{3,40}$/.test(code)) code = null;
   }
   var ativo = MODO === 'ligado' || (MODO === 'teste' && !!code);
-  var prodP = null, tentativas = 0, tentouCodigo = false, ocupado = false, desistiu = false;
+  var listP = null, tentativas = 0, tentouCodigo = false, ocupado = false, desistiu = false;
 
   function fmt(c) { return 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
-  function img(src, w) { if (!src) return ''; return src.replace(/([?&])width=\d+&?/, '$1').replace(/[?&]$/, '') + (src.indexOf('?') > -1 ? '&' : '?') + 'width=' + w; }
   function post(url, body) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
       .then(function(r) { return r.json().then(function(j) { if (!r.ok) throw j; return j; }); });
   }
   function ehBrinde(it) { return !!(it && it.properties && it.properties._brinde); }
+  function degrauDe(it) { return parseInt(it.properties._brinde, 10) || 1; }
   function saiuGratis(it) { return it.original_line_price > 0 && it.final_line_price === 0; }
   function tam(t) { t = String(t || '').toUpperCase().trim(); return ORD.indexOf(t) > -1 ? t : ''; }
-  function nAuto() { try { return parseInt(sessionStorage.getItem(KN) || '0', 10) || 0; } catch (e) { return 0; } }
-  function setAuto(n) { try { if (n) sessionStorage.setItem(KN, String(n)); else sessionStorage.removeItem(KN); } catch (e) {} }
+  function pega(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function guarda(k, v) { try { if (v) sessionStorage.setItem(k, String(v)); else sessionStorage.removeItem(k); } catch (e) {} }
+  function nAuto() { return parseInt(pega(KN) || '0', 10) || 0; }
 
   function estado(cart) {
-    var s = { pago: 0, brindes: [], gratis: null, pref: '' }, cont = {};
+    var s = { pago: 0, brindes: [], livres: 0, pref: '' }, cont = {};
     (cart.items || []).forEach(function(it) {
-      if (saiuGratis(it)) { if (!s.gratis || ehBrinde(it)) s.gratis = it; }
       if (ehBrinde(it)) { s.brindes.push(it); return; }
-      if (saiuGratis(it)) return;
+      if (saiuGratis(it)) { s.livres++; return; }
       s.pago += it.original_line_price;
       var t = tam(it.variant_title);
       if (t) cont[t] = (cont[t] || 0) + it.quantity;
     });
     var max = 0;
     ORD.forEach(function(t) { if ((cont[t] || 0) > max) { max = cont[t]; s.pref = t; } });
+    if (!s.pref) s.pref = tam(pega(KT));
+    s.brindes.sort(function(a, b) { return degrauDe(a) - degrauDe(b); });
+    s.n = 0; DEGRAUS.forEach(function(d) { if (s.pago >= d.min) s.n++; });
     return s;
   }
 
-  /* foto still = a foto so da peca: o arquivo que nao e Principal/Costas/Adicional... e tem o nome mais curto */
-  function still(imgs) {
-    var best = '', bl = 1e9;
-    (imgs || []).forEach(function(im) {
-      var f = String(im.src || '').split('/').pop().split('?')[0]
-        .replace(/\.(jpe?g|png|webp)$/i, '').replace(/_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, '').replace(/_(jpe?g|png|webp)$/i, '');
-      if (!f || /principal|costas|adicional|detalhe|pashimina|---/i.test(f)) return;
-      if (f.length < bl) { bl = f.length; best = im.src; }
-    });
-    return best || (imgs && imgs[0] ? imgs[0].src : '');
-  }
-
-  function produtos() {
-    if (!prodP) {
-      prodP = fetch('/collections/' + COL + '/products.json?limit=250', { headers: { 'Accept': 'application/json' } })
-        .then(function(r) { return r.json(); })
-        .then(function(j) {
-          return (j.products || []).map(function(p) {
-            return {
-              id: p.id, titulo: p.title, foto: still(p.images),
-              vars: (p.variants || []).filter(function(v) { return v.available; }).map(function(v) { return { id: v.id, t: String(v.option1 || v.title || '').toUpperCase() === 'DEFAULT TITLE' ? 'U' : (v.option1 || v.title) }; })
-            };
-          }).filter(function(p) { return p.vars.length > 0; });
-        })
-        .catch(function() { prodP = null; return []; });
+  function listas() {
+    if (!listP) {
+      listP = Promise.all(DEGRAUS.map(function(d) {
+        return fetch('/collections/' + d.col + '/products.json?limit=250', { headers: { 'Accept': 'application/json' } })
+          .then(function(r) { return r.json(); })
+          .then(function(j) {
+            return (j.products || []).map(function(p) {
+              return { id: p.id, titulo: p.title,
+                vars: (p.variants || []).filter(function(v) { return v.available; }).map(function(v) { return { id: v.id, t: String(v.option1 || v.title || '').toUpperCase() === 'DEFAULT TITLE' ? 'U' : (v.option1 || v.title) }; }) };
+            }).filter(function(p) { return p.vars.length > 0; });
+          })
+          .catch(function() { return []; });
+      }));
     }
-    return prodP;
+    return listP;
   }
 
-  /* quem escolhe o brinde e a loja: a ORDEM DA COLECAO decide a peca. Tamanho: o mais comprado na sacola (peca de tamanho unico serve);
-     se nenhuma peca tem esse tamanho, o vizinho (primeiro o maior, depois o menor). Sem pista de tamanho, so o tamanho e perguntado. */
+  /* par = mesmo modelo e cor (o que vem depois de "Tricot" no nome), uma peca de cima e uma de baixo: Top Tricot Martina Preto + Saia Tricot Midi Martina Preto */
+  function partes(t) {
+    t = String(t || '').trim();
+    var m = t.match(/^(.*?)\s*tricot\s+((midi|mini|longo|longa|curto|curta)\s+)?(.*)$/i);
+    return m ? { tipo: m[1].trim().split(' ')[0].toLowerCase(), resto: m[4].trim().toLowerCase() } : { tipo: t.split(' ')[0].toLowerCase(), resto: '' };
+  }
+  function ehPar(a, b) {
+    var x = partes(a), y = partes(b);
+    if (!x.resto || x.resto !== y.resto) return false;
+    return (TOPS.indexOf(x.tipo) > -1 && BOTS.indexOf(y.tipo) > -1) || (BOTS.indexOf(x.tipo) > -1 && TOPS.indexOf(y.tipo) > -1);
+  }
+
+  /* a ORDEM DA COLECAO decide a peca. Tamanho: o mais comprado na sacola (peca de tamanho unico serve);
+     se nenhuma peca tem esse tamanho, o vizinho (primeiro o maior, depois o menor). */
   function candidatos(lista, pref) {
-    var out = [];
-    if (!pref) { if (lista[0] && lista[0].vars.length === 1) out.push({ p: lista[0], v: lista[0].vars[0] }); return out; }
-    var ip = ORD.indexOf(pref);
+    var out = [], ip = ORD.indexOf(pref);
     function passa(i, unico) {
-      if (i < 0 || i >= ORD.length) return;
       lista.forEach(function(p) {
         var achou = null;
-        p.vars.forEach(function(v) { if (!achou && tam(v.t) === ORD[i]) achou = v; });
+        if (i >= 0 && i < ORD.length) p.vars.forEach(function(v) { if (!achou && tam(v.t) === ORD[i]) achou = v; });
         if (!achou && unico && p.vars.length === 1 && !tam(p.vars[0].t)) achou = p.vars[0];
         if (achou) out.push({ p: p, v: achou });
       });
     }
-    passa(ip, true); passa(ip + 1, false); passa(ip - 1, false);
+    passa(ip, true);
+    if (ip > -1) { passa(ip + 1, false); passa(ip - 1, false); }
     return out;
+  }
+  /* presente do degrau t: primeiro o PAR de um presente que ja esta na sacola; senao a primeira peca da lista do degrau; senao das listas anteriores */
+  function escolhe(t, L, dados, pref, excl) {
+    function livre(p) { if (excl[p.id]) return false; for (var i = 0; i < dados.length; i++) if (dados[i].id === p.id) return false; return true; }
+    var c, i, k;
+    if (t > 1) {
+      var pool = []; for (i = 0; i < t; i++) pool = pool.concat(L[i] || []);
+      for (k = dados.length - 1; k >= 0; k--) {
+        var jaTem = false;
+        for (i = 0; i < dados.length; i++) if (i !== k && ehPar(dados[i].titulo, dados[k].titulo)) jaTem = true;
+        if (jaTem) continue;
+        c = candidatos(pool.filter(function(p) { return livre(p) && ehPar(dados[k].titulo, p.titulo); }), pref);
+        if (c.length) return c[0];
+      }
+    }
+    for (i = t - 1; i >= 0; i--) { c = candidatos((L[i] || []).filter(livre), pref); if (c.length) return c[0]; }
+    return null;
   }
 
   function rodape() {
     return MODO === 'teste' ? '<div class="gtb__teste">Teste interno: só aparece para você. <button type="button" data-a="sair">Sair do teste</button></div>' : '';
   }
   function avisoHtml() {
-    var a = ''; try { a = sessionStorage.getItem(KA) || ''; sessionStorage.removeItem(KA); } catch (e) {}
+    var a = pega(KA); guarda(KA, '');
     return a ? '<div class="gtb__aviso">' + esc(a) + '</div>' : '';
   }
-  function limpa(el) { el.innerHTML = ''; el.classList.remove('gtb'); }
+  function linhasHtml(s) {
+    var h = '';
+    s.brindes.forEach(function(b, i) {
+      h += '<div class="gtb__linha"><div class="gtb__fig">' + FIGS[i % FIGS.length] + '</div><div class="gtb__info"><span class="gtb__nome">Presente ' + (i + 1) + '</span><span class="gtb__gratis">GRÁTIS</span></div></div>';
+    });
+    return h;
+  }
+  function barraHtml(s) {
+    if (!BARRA || s.brindes.length || s.pago >= DEGRAUS[0].min) return '';
+    var pct = Math.max(4, Math.min(100, Math.round(s.pago * 100 / DEGRAUS[0].min)));
+    return '<div class="gtb__msg">Faltam <b>' + fmt(DEGRAUS[0].min - s.pago) + '</b> para você ganhar um presente</div><div class="gtb__bar"><span style="width:' + pct + '%"></span></div>';
+  }
+  function desenha(el, s, extra) {
+    var h = avisoHtml() + linhasHtml(s) + barraHtml(s) + (extra || '') + rodape();
+    if (h) { el.classList.add('gtb'); el.innerHTML = h; } else { el.innerHTML = ''; el.classList.remove('gtb'); }
+  }
   function tiraBrindes(itens) {
     var up = {}; itens.forEach(function(it) { up[it.key] = 0; });
     return post('/cart/update.js', { updates: up });
   }
   function poeCodigo() {
     if (!code) return Promise.resolve();
+    var meus = [code, code + '-2', code + '-3'];
     return fetch('/cart.js', { headers: { 'Accept': 'application/json' } }).then(function(r) { return r.json(); }).then(function(c) {
-      var cs = (c.discount_codes || []).map(function(d) { return d.code; });
-      for (var i = 0; i < cs.length; i++) if (String(cs[i]).toUpperCase() === code.toUpperCase()) return null;
-      cs.push(code);
-      return post('/cart/update.js', { discount: cs.join(',') });
+      var cs = (c.discount_codes || []).map(function(d) { return d.code; }), falta = false;
+      meus.forEach(function(mc) {
+        var tem = false; cs.forEach(function(x) { if (String(x).toUpperCase() === mc.toUpperCase()) tem = true; });
+        if (!tem) { cs.push(mc); falta = true; }
+      });
+      return falta ? post('/cart/update.js', { discount: cs.join(',') }) : null;
     });
   }
-  function poeBrinde(vid) { return post('/cart/add.js', { items: [{ id: vid, quantity: 1, properties: { _brinde: 'sim' } }] }); }
-  /* a cliente ve so o tipo da peca ("Top de tricot"), sem modelo nem cor (Ale, 03/12/2026) */
-  function nomeCurto(t) { t = String(t || '').trim(); var m = t.match(/^(.*?)\s+tricot(\s|$)/i); return (m && m[1] ? m[1] : t.split(' ')[0]) + ' de tricot'; }
-  function cartao(foto, titulo, meio) {
-    return '<div class="gtb__escolhido">' + (foto ? '<img class="gtb__img" src="' + esc(img(foto, 220)) + '" alt="">' : '') +
-      '<div class="gtb__escolhido-info"><span class="gtb__nome">' + esc(nomeCurto(titulo)) + '</span>' + meio + '</div></div>';
+
+  /* coloca na sacola os presentes que faltam, um de cada vez, e so entao redesenha */
+  function completa(s, falta, el, refresh) {
+    ocupado = true; guarda(KN, nAuto() + 1);
+    listas().then(function(L) {
+      var dados = s.brindes.map(function(b) { return { id: b.product_id, titulo: b.product_title, t: degrauDe(b) }; });
+      var usados = {}, fila = [], excl = {}, pos = 0, postos = 0, tent = 0, t;
+      dados.forEach(function(d) { usados[d.t] = 1; });
+      for (t = 1; t <= s.n; t++) if (!usados[t] && fila.length < falta) fila.push(t);
+      function fim() {
+        ocupado = false;
+        if (postos) { tentativas = 0; tentouCodigo = false; refresh(); } else { desistiu = true; desenha(el, s); }
+      }
+      function prox() {
+        if (pos >= fila.length || tent >= 9) { fim(); return; }
+        var pk = escolhe(fila[pos], L, dados, s.pref, excl);
+        if (!pk) { pos++; prox(); return; }
+        tent++;
+        post('/cart/add.js', { items: [{ id: pk.v.id, quantity: 1, properties: { _brinde: String(fila[pos]) } }] }).then(function() {
+          dados.push({ id: pk.p.id, titulo: pk.p.titulo, t: fila[pos] }); postos++; pos++; prox();
+        }, function() { excl[pk.p.id] = 1; prox(); });
+      }
+      poeCodigo().then(prox, prox);
+    });
   }
 
   function render(cart, el, ctx) {
     if (!ativo || !el || !cart || !cart.items) return;
     ctx = ctx || {};
     var refresh = ctx.refresh || function() { location.reload(); };
-    el.classList.add('gtb');
     if (ocupado) return;
     el.classList.remove('is-busy');
     var s = estado(cart);
 
-    /* brinde na sacola que nao saiu de graca (pedido caiu abaixo do minimo, promocao acabou...): sai da sacola para a cliente nao pagar sem querer */
-    if (s.brindes.length && !s.gratis) {
-      if (tentativas >= 3) { limpa(el); return; }
-      tentativas++;
-      if (code && s.pago >= MIN && !tentouCodigo) { tentouCodigo = true; poeCodigo().then(refresh, refresh); return; }
-      if (s.pago < MIN) { try { sessionStorage.setItem(KA, 'O brinde saiu da sacola porque o pedido ficou abaixo de ' + fmt(MIN) + '.'); } catch (e) {} }
-      else desistiu = true;
-      tiraBrindes(s.brindes).then(refresh, refresh);
-      return;
-    }
-    /* mais de um brinde: fica so o primeiro */
-    if (s.brindes.length > 1 && tentativas < 3) { tentativas++; tiraBrindes(s.brindes.slice(1)).then(refresh, refresh); return; }
-
-    var marca = el.__gtb = (el.__gtb || 0) + 1;
     el.onclick = function(e) {
-      var t = e.target.closest ? e.target.closest('[data-a],[data-v]') : null;
+      var t = e.target.closest ? e.target.closest('[data-a],[data-t]') : null;
       if (!t || el.classList.contains('is-busy')) return;
       if (t.getAttribute('data-a') === 'sair') {
         try { localStorage.removeItem(K); } catch (e2) {}
@@ -189,66 +237,42 @@
         (s.brindes.length ? tiraBrindes(s.brindes) : Promise.resolve()).then(function() { location.reload(); }, function() { location.reload(); });
         return;
       }
-      if (t.hasAttribute('data-v')) { /* so quando a sacola nao da pista do tamanho */
-        var vid = parseInt(t.getAttribute('data-v'), 10);
+      if (t.hasAttribute('data-t')) { /* so quando a sacola nao da pista do tamanho */
+        guarda(KT, t.getAttribute('data-t'));
         el.classList.add('is-busy'); t.classList.add('is-loading'); t.disabled = true;
-        poeCodigo().then(function() { return poeBrinde(vid); })
-          .then(function() { tentativas = 0; tentouCodigo = false; refresh(); })
-          .catch(function() {
-            el.classList.remove('is-busy'); t.classList.remove('is-loading'); t.disabled = false;
-            var er = el.querySelector('.gtb__erro'); if (er) er.textContent = 'Esse tamanho acabou de esgotar. Escolha outro, por favor.';
-            prodP = null;
-          });
+        render(cart, el, ctx);
       }
     };
 
-    /* brinde ja esta na sacola */
-    if (s.gratis) {
-      setAuto(0);
-      var g = s.gratis, vt = g.variant_title && g.variant_title !== 'Default Title' ? g.variant_title : '';
-      var meio = (vt ? '<span class="gtb__tam-txt">Tamanho: ' + esc(vt) + '</span>' : '') + '<span class="gtb__gratis">GRÁTIS</span>';
-      var cab = '<div class="gtb__msg"><b>Você ganhou um brinde!</b></div>';
-      el.innerHTML = cab + cartao('', g.product_title, meio) + rodape();
-      produtos().then(function(lista) {
-        if (el.__gtb !== marca) return;
-        var foto = g.image || '';
-        lista.forEach(function(p) { if (p.id === g.product_id && p.foto) foto = p.foto; });
-        el.innerHTML = cab + cartao(foto, g.product_title, meio) + rodape();
+    /* presente na sacola que nao saiu de graca (pedido caiu de degrau, promocao acabou...): sai da sacola para a cliente nao pagar sem querer */
+    var pagando = s.brindes.filter(function(b) { return !saiuGratis(b); });
+    if (pagando.length) {
+      if (tentativas >= 3) { desenha(el, { brindes: [], pago: s.pago }); return; }
+      tentativas++;
+      if (code && !tentouCodigo) { tentouCodigo = true; poeCodigo().then(refresh, refresh); return; }
+      guarda(KA, pagando.length > 1 ? 'Alguns presentes saíram da sacola porque o valor do pedido diminuiu.' : 'Um presente saiu da sacola porque o valor do pedido diminuiu.');
+      tiraBrindes(pagando).then(refresh, refresh);
+      return;
+    }
+
+    var falta = s.n - s.brindes.length - s.livres;
+    if (falta <= 0) { guarda(KN, ''); desistiu = false; desenha(el, s); return; }
+    if (desistiu || nAuto() >= 6) { desenha(el, s); return; }
+
+    /* tem presente para entrar */
+    if (!s.pref) {
+      listas().then(function(L) {
+        var tem = {}; L.forEach(function(l) { l.forEach(function(p) { p.vars.forEach(function(v) { if (tam(v.t)) tem[tam(v.t)] = 1; }); }); });
+        var algum = false; ORD.forEach(function(t) { if (tem[t]) algum = true; });
+        if (!algum) { desenha(el, s); completa(s, falta, el, refresh); return; }
+        var h = '<div class="gtb__msg"><b>Você ganhou um presente!</b> Qual é o seu tamanho?</div><div class="gtb__tams">';
+        ORD.forEach(function(t) { if (tem[t]) h += '<button type="button" class="gtb__tam" data-t="' + t + '">' + t + '</button>'; });
+        desenha(el, s, h + '</div>');
       });
       return;
     }
-
-    /* ainda nao chegou no minimo */
-    if (s.pago < MIN) {
-      setAuto(0); desistiu = false;
-      var pct = Math.max(4, Math.min(100, Math.round(s.pago * 100 / MIN)));
-      el.innerHTML = avisoHtml() + '<div class="gtb__msg">Faltam <b>' + fmt(MIN - s.pago) + '</b> para você ganhar um brinde</div>' +
-        '<div class="gtb__bar"><span style="width:' + pct + '%"></span></div>' + rodape();
-      return;
-    }
-
-    /* chegou no minimo: o brinde entra sozinho */
-    if (desistiu || nAuto() >= 4) { limpa(el); return; }
-    el.innerHTML = '<div class="gtb__msg"><b>Você ganhou um brinde!</b> Colocando na sua sacola...</div>' + rodape();
-    ocupado = true;
-    produtos().then(function(lista) {
-      if (!lista.length) { ocupado = false; desistiu = true; limpa(el); return; }
-      var cands = candidatos(lista, s.pref).slice(0, 6);
-      if (!cands.length) {
-        /* sem pista de tamanho: mostra a peca escolhida pela loja e pergunta so o tamanho */
-        ocupado = false;
-        var p = lista[0], h = '<div class="gtb__tam-txt">Escolha o tamanho:</div><div class="gtb__tams">';
-        p.vars.forEach(function(v) { h += '<button type="button" class="gtb__tam" data-v="' + v.id + '">' + esc(v.t) + '</button>'; });
-        el.innerHTML = '<div class="gtb__msg"><b>Você ganhou um brinde!</b></div>' + cartao(p.foto, p.titulo, h + '</div>') + '<div class="gtb__erro"></div>' + rodape();
-        return;
-      }
-      setAuto(nAuto() + 1);
-      function tenta(i) {
-        if (i >= cands.length) { ocupado = false; desistiu = true; limpa(el); return; }
-        poeBrinde(cands[i].v.id).then(function() { ocupado = false; tentativas = 0; tentouCodigo = false; refresh(); }, function() { tenta(i + 1); });
-      }
-      poeCodigo().then(function() { tenta(0); }, function() { tenta(0); });
-    });
+    desenha(el, s, '<div class="gtb__msg"><b>Você ganhou um presente!</b> Colocando na sua sacola...</div>');
+    completa(s, falta, el, refresh);
   }
 
   window.GTBrinde = { ativo: ativo, render: render, ehBrinde: ehBrinde };
