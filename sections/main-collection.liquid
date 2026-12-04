@@ -708,10 +708,25 @@
       var form = document.getElementById('filter-form');
       var sortRadio = form.querySelector('input[name="sort_by"]:checked');
 
+      /* TAMANHO DISPONIVEL (04/12/2026, Ale): o filtro de tamanho do Shopify traz toda peca que TEM o tamanho cadastrado, mesmo esgotado.
+         Com "em estoque" marcado junto, o Shopify so traz a peca que tem AQUELE tamanho em estoque - entao ele e marcado sozinho quando ha tamanho escolhido.
+         gtd=1 na URL = o "em estoque" foi marcado por aqui (ele sai junto quando a cliente tira o tamanho). Se a cliente marcar "esgotado", nada e mexido. */
+      var gtTam = form.querySelector('input[type="checkbox"][name^="filter.v.option."]:checked');
+      var gtDisp = form.querySelector('input[type="checkbox"][name="filter.v.availability"][value="1"]');
+      var gtEsg = form.querySelector('input[type="checkbox"][name="filter.v.availability"][value="0"]');
+      var gtAuto = false, gtMarca = false;
+      try { gtAuto = new URL(window.location.href).searchParams.get('gtd') === '1'; } catch (e) {}
+      if (gtDisp) {
+        if (gtTam && !(gtEsg && gtEsg.checked)) {
+          if (!gtDisp.checked) { gtDisp.checked = true; gtMarca = true; } else if (gtAuto) { gtMarca = true; }
+        } else if (!gtTam && gtAuto && gtDisp.checked) { gtDisp.checked = false; }
+      }
+
       // "Maior desconto": ordena a colecao INTEIRA (todas as paginas), respeitando os filtros marcados
       if (sortRadio && sortRadio.value === 'discount') {
         var alvo = new URL(window.location.pathname, window.location.origin);
         form.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) { alvo.searchParams.append(cb.name, cb.value); });
+        if (gtMarca) alvo.searchParams.set('gtd', '1');
         form.querySelectorAll('.filter-price-input').forEach(function(inp) {
           if (inp.value && inp.name) { var cents = Math.round(parseFloat(inp.value) * 100); if (!isNaN(cents) && cents > 0) alvo.searchParams.set(inp.name, cents); }
         });
@@ -739,6 +754,7 @@
       form.querySelectorAll('input[type="checkbox"]:checked').forEach(function(cb) {
         url.searchParams.append(cb.name, cb.value);
       });
+      if (gtMarca) url.searchParams.set('gtd', '1');
 
       // Filtro de preço
       form.querySelectorAll('.filter-price-input').forEach(function(inp) {
