@@ -300,6 +300,8 @@
         <div class="cart-page__items" id="cart-page-items">
           {%- comment -%} LINHA UNICA POR PECA (03/12/2026): com promocao "compre e ganhe" o Shopify parte a mesma peca em duas linhas; aqui elas viram uma so, com a quantidade somada {%- endcomment -%}
           {%- assign gt_vistos = ',' -%}
+          {%- comment -%} a linha da embalagem de presente e guardada e desenhada depois das pecas {%- endcomment -%}
+          {%- assign gt_emb = '' -%}
           {% for item in cart.items %}
             {%- assign gt_qtd = item.quantity -%}
             {%- if item.properties._brinde == blank -%}
@@ -309,6 +311,7 @@
               {%- assign gt_qtd = 0 -%}
               {%- for o in cart.items -%}{%- if o.variant.id == item.variant.id and o.properties._brinde == blank -%}{%- assign gt_qtd = gt_qtd | plus: o.quantity -%}{%- endif -%}{%- endfor -%}
             {%- endif -%}
+            {%- capture gt_linha -%}
             <div class="cart-page__item" data-line="{{ forloop.index }}" data-key="{{ item.key }}" data-vid="{{ item.variant.id }}"{% if item.properties._brinde != blank %} data-brinde="1"{% endif %}>
               <a href="{{ item.url }}" class="cart-page__item-img-link">
                 {% if item.image %}
@@ -353,7 +356,10 @@
                 </svg>
               </button>
             </div>
+            {%- endcapture -%}
+            {%- if gift_vid != 0 and item.variant.id == gift_vid -%}{%- assign gt_emb = gt_linha -%}{%- else -%}{{ gt_linha }}{%- endif -%}
           {% endfor %}
+          {{ gt_emb }}
         </div>
         {%- comment -%} BRINDE-GT (03/12/2026): barra e escolha do brinde, abaixo das pecas; o conteudo vem do snippet gt-brinde {%- endcomment -%}
         <div id="gt-brinde-page"></div>

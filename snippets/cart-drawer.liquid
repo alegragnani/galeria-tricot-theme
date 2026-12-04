@@ -436,6 +436,9 @@
           itens.push(c);
         });
 
+        /* embalagem de presente: sempre depois das pecas */
+        if (GIFT_ID) itens.sort(function(a, b) { return (a.variant_id === GIFT_ID ? 1 : 0) - (b.variant_id === GIFT_ID ? 1 : 0); });
+
         var html = '';
         itens.forEach(function(item) {
           if (window.GTBrinde && window.GTBrinde.ativo && window.GTBrinde.ehBrinde(item)) return; /* BRINDE-GT: o brinde aparece no bloco abaixo das pecas */
