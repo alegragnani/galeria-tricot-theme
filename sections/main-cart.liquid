@@ -285,7 +285,7 @@
   2 colunas: itens à esquerda, resumo à direita
 {% endcomment %}
 
-{%- comment -%} EMBALAGEM DE PRESENTE (10/11/2026): caixinha no resumo, 1 por pedido. Produto: embalagem-de-presente {%- endcomment -%}
+{%- comment -%} EMBALAGEM DE PRESENTE (10/11/2026): caixinha no resumo. Desde 04/12/2026 (Ale): sem limite de quantidade e a embalagem aparece como linha da sacola, com - e +. Produto: embalagem-de-presente {%- endcomment -%}
 {%- assign gift_prod = all_products['embalagem-de-presente'] -%}
 {%- assign gift_vid = gift_prod.selected_or_first_available_variant.id | default: 0 -%}
 {%- assign gift_qty = 0 -%}
@@ -300,7 +300,7 @@
         <div class="cart-page__items" id="cart-page-items">
           {%- comment -%} LINHA UNICA POR PECA (03/12/2026): com promocao "compre e ganhe" o Shopify parte a mesma peca em duas linhas; aqui elas viram uma so, com a quantidade somada {%- endcomment -%}
           {%- assign gt_vistos = ',' -%}
-          {% for item in cart.items %}{% if gift_vid != 0 and item.variant.id == gift_vid %}{% continue %}{% endif %}
+          {% for item in cart.items %}
             {%- assign gt_qtd = item.quantity -%}
             {%- if item.properties._brinde == blank -%}
               {%- assign gt_chave = ',' | append: item.variant.id | append: ',' -%}
@@ -327,7 +327,7 @@
                 {%- if item.original_price > it_de -%}{%- assign it_de = item.original_price -%}{%- endif -%}
                 <span class="cart-page__item-price" data-de="{{ it_de }}">{% if it_de > item.final_price %}<s class="cart-page__item-de">{{ it_de | money }}</s> {% endif %}<span class="cart-page__item-por">{{ item.final_price | money }}</span></span>
                 <span class="cart-page__item-promo">{% for al in item.line_level_discount_allocations %}{% if al.amount == 0 %}{% continue %}{% endif %}{{ al.discount_application.title }}{% unless forloop.last %} · {% endunless %}{% endfor %}</span>
-                {% if item.variant.title != blank and item.variant.title != 'Default Title' %}
+                {% if item.variant.title != blank and item.variant.title != 'Default Title' and item.variant.id != gift_vid %}
                   <span class="cart-page__item-variant">TAMANHO: {{ item.variant.title }}</span>
                 {% endif %}
                 {%- comment -%} PRAZO-SACOLA: pré-venda por tamanho (metafield custom.pre_venda_data, sincronizado da VTEX) {%- endcomment -%}
@@ -337,7 +337,7 @@
                   {%- assign hoje_ts = 'now' | date: '%s' | plus: 0 -%}
                   {%- if it_ts > hoje_ts -%}{%- assign it_pv = item.variant.metafields.custom.pre_venda_data.value | date: '%Y-%m-%d' -%}{%- endif -%}
                 {%- endif -%}
-                <span class="cart-page__item-entrega{% if it_pv != '' %} cart-page__item-entrega--pv{% endif %}" data-variant-id="{{ item.variant.id }}" data-qty="{{ gt_qtd }}" data-prevenda-data="{{ it_pv }}">{% if it_pv != '' %}Pré-venda · envio a partir de {{ it_pv | date: '%d/%m' }}{% else %}Pronta entrega{% endif %}</span>
+                {% unless item.variant.id == gift_vid %}<span class="cart-page__item-entrega{% if it_pv != '' %} cart-page__item-entrega--pv{% endif %}" data-variant-id="{{ item.variant.id }}" data-qty="{{ gt_qtd }}" data-prevenda-data="{{ it_pv }}">{% if it_pv != '' %}Pré-venda · envio a partir de {{ it_pv | date: '%d/%m' }}{% else %}Pronta entrega{% endif %}</span>{% endunless %}
 
                 <div class="cart-page__item-qty">
                   <button class="cart-page__qty-btn" data-action="decrease" aria-label="Diminuir">−</button>
@@ -516,6 +516,9 @@
       var promoEl = row.querySelector('.cart-page__item-promo');
       if (promoEl) promoEl.textContent = (it.line_level_discount_allocations || []).map(function(al) { return al.amount > 0 && al.discount_application ? al.discount_application.title : ''; }).filter(Boolean).join(' · ');
     }
+    /* embalagem: a caixinha do resumo acompanha a linha da sacola */
+    var gcb = document.getElementById('cart-page-gift-check');
+    if (gcb) gcb.checked = cart.items.some(function(x) { return x.variant_id === GT_GIFT; });
     gtBrinde(cart);
   }
 
@@ -639,15 +642,15 @@
 </script>
 
 <script>
-/* EMBALAGEM DE PRESENTE: marca/desmarca a caixinha do resumo (1 por pedido) */
+/* EMBALAGEM DE PRESENTE: marca/desmarca a caixinha do resumo (quantidade livre: a linha da sacola tem - e +) */
 (function() {
   var GIFT = {{ gift_vid }}, GQ = {{ gift_qty }}, TOT = {{ cart.item_count }};
   var cb = document.getElementById('cart-page-gift-check'), row = document.getElementById('cart-page-gift-row');
   function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
   if (!GIFT) return;
-  if (GQ > 0 && (GQ > 1 || TOT === GQ)) {
+  if (GQ > 0 && TOT === GQ) {
     var feito = false; try { feito = sessionStorage.getItem('gt_gift_fix') === '1'; sessionStorage.setItem('gt_gift_fix', '1'); } catch (e) {}
-    if (!feito) { post('/cart/change.js', { id: String(GIFT), quantity: TOT === GQ ? 0 : 1 }).then(function() { location.reload(); }); return; }
+    if (!feito) { post('/cart/change.js', { id: String(GIFT), quantity: 0 }).then(function() { location.reload(); }); return; }
   } else { try { sessionStorage.removeItem('gt_gift_fix'); } catch (e) {} }
   if (!cb) return;
   cb.addEventListener('change', function() {
