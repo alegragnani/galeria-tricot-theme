@@ -298,7 +298,7 @@
   100% AJAX — não recarrega a página ao adicionar/remover/mudar quantidade
 {%- endcomment -%}
 
-{%- comment -%} EMBALAGEM DE PRESENTE (10/11/2026): caixinha na sacola, 1 por pedido. Produto: embalagem-de-presente {%- endcomment -%}
+{%- comment -%} EMBALAGEM DE PRESENTE (10/11/2026): caixinha na sacola. Desde 04/12/2026 (Ale): sem limite de quantidade e a embalagem aparece como linha da sacola, com - e +. Produto: embalagem-de-presente {%- endcomment -%}
 {%- assign gift_prod = all_products['embalagem-de-presente'] -%}
 {%- assign gift_vid = gift_prod.selected_or_first_available_variant.id | default: 0 -%}
 {%- comment -%} BRINDE-GT (03/12/2026): barra e escolha do brinde (snippet gt-brinde) {%- endcomment -%}
@@ -413,12 +413,12 @@
           return;
         }
 
-        /* Embalagem: nunca sozinha na sacola e sempre 1 por pedido */
+        /* Embalagem: nunca sozinha na sacola (quantidade livre desde 04/12/2026) */
         var giftItem = null, pieceQty = 0;
         cart.items.forEach(function(it) { if (GIFT_ID && it.variant_id === GIFT_ID) giftItem = it; else pieceQty += it.quantity; });
-        if (giftItem && (pieceQty === 0 || giftItem.quantity > 1) && giftFixTries < 2) {
+        if (giftItem && pieceQty === 0 && giftFixTries < 2) {
           giftFixTries++;
-          giftPost('/cart/change.js', { id: String(GIFT_ID), quantity: pieceQty === 0 ? 0 : 1 }).then(function() { renderCart(); });
+          giftPost('/cart/change.js', { id: String(GIFT_ID), quantity: 0 }).then(function() { renderCart(); });
           return;
         }
         giftFixTries = 0;
@@ -438,9 +438,9 @@
 
         var html = '';
         itens.forEach(function(item) {
-          if (giftCb && GIFT_ID && item.variant_id === GIFT_ID) return; /* embalagem aparece só como caixinha marcada */
           if (window.GTBrinde && window.GTBrinde.ativo && window.GTBrinde.ehBrinde(item)) return; /* BRINDE-GT: o brinde aparece no bloco abaixo das pecas */
           var variantText = item.variant_title && item.variant_title !== 'Default Title' ? item.variant_title : '';
+          if (GIFT_ID && item.variant_id === GIFT_ID) variantText = ''; /* embalagem: linha normal da sacola, sem "TAMANHO" */
           /* Shopify CDN: trocar tamanho na URL ou usar param &width= */
           var imgSrc = item.image || '';
           if (imgSrc) {
