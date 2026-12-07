@@ -297,7 +297,29 @@
     {% if search.results_count > 0 %}
       {% paginate search.results by 250 %}
       <div class="search-results__grid" id="search-grid">
-        {% for item in search.results %}
+        {%- comment -%} BUSCA-NOVOS-PRIMEIRO v2 (07/12/2026, Ale: "se a palavra e a mesma tem que aparecer primeiro as novas" e "sem piscar"): na busca por NOME (title:) a ordem ja sai montada aqui no servidor pela Data de lancamento (custom.data_lancamento; sem ela, criacao), mais novas primeiro; empate fica na ordem do Shopify. Sem script. A busca normal (gt=tudo) fica na ordem do Shopify. Para desligar: trocar o "for gt_c in gt_ordem" de volta por "for item in search.results" e apagar este bloco. {%- endcomment -%}
+        {%- assign gt_por_nome = false -%}{%- if search.terms contains 'title:' -%}{%- assign gt_por_nome = true -%}{%- endif -%}
+        {%- assign gt_chaves = '' -%}
+        {%- for r in search.results -%}
+          {%- assign gt_d = 1000000000 -%}
+          {%- if gt_por_nome and r.object_type == 'product' -%}
+            {%- assign gt_d = r.metafields.custom.data_lancamento | default: r.created_at | date: '%s' | plus: 0 -%}
+            {%- if gt_d < 1000000000 -%}{%- assign gt_d = 1000000000 -%}{%- endif -%}
+          {%- endif -%}
+          {%- assign gt_inv = 9999 | minus: forloop.index0 -%}
+          {%- assign gt_chaves = gt_chaves | append: gt_d | append: '_' | append: gt_inv | append: '_' | append: forloop.index0 | append: ',' -%}
+        {%- endfor -%}
+        {%- assign gt_ordem = gt_chaves | split: ',' | sort | reverse -%}
+        {%- assign gt_idx_ok = false -%}
+        {%- assign gt_t0 = search.results[0] -%}
+        {%- if gt_t0.url != blank and gt_t0.url == search.results.first.url -%}{%- assign gt_idx_ok = true -%}{%- endif -%}
+        {% for gt_c in gt_ordem %}
+          {%- assign gt_i = gt_c | split: '_' | last | plus: 0 -%}
+          {%- if gt_idx_ok -%}
+            {%- assign item = search.results[gt_i] -%}
+          {%- else -%}
+            {%- for r in search.results -%}{%- if forloop.index0 == gt_i -%}{%- assign item = r -%}{%- break -%}{%- endif -%}{%- endfor -%}
+          {%- endif -%}
           {% if item.object_type == 'product' %}
             <div class="search-results__card-wrap" data-release="{{ item.metafields.custom.data_lancamento | default: item.created_at | date: '%s' }}" data-created="{{ item.created_at | date: '%s' }}">
               {% render 'product-card', product: item %}
@@ -311,24 +333,6 @@
         {% endfor %}
       </div>
       {% comment %} Busca pura do Shopify (31/10/2026, decisao da Ale): sem filtro nem ordenacao no tema. Versoes anteriores em assets/backup-main-search-*.txt {% endcomment %}
-      {%- comment -%} BUSCA-NOVOS-PRIMEIRO (07/12/2026, Ale: "digitei olivia, apareceu primeiro uns super velhos, depois os novos"): na busca por NOME (title:), os resultados da pagina sao reordenados pela Data de lancamento (custom.data_lancamento; sem ela, data de criacao), mais novos primeiro; empate fica na ordem do Shopify. Nao vale para a busca normal (gt=tudo), que segue por relevancia. Para desligar: apagar este bloco ate FIM BUSCA-NOVOS-PRIMEIRO. {%- endcomment -%}
-      {%- if search.terms contains 'title:' -%}
-      <script>
-      (function () {
-        try {
-          var g = document.getElementById('search-grid'); if (!g) return;
-          var it = Array.prototype.slice.call(g.children), cards = [];
-          for (var i = 0; i < it.length; i++) if (it[i].classList.contains('search-results__card-wrap')) cards.push({ el: it[i], d: parseInt(it[i].getAttribute('data-release') || '0', 10) || 0, o: i });
-          if (cards.length < 2) return;
-          cards.sort(function (a, b) { return (b.d - a.d) || (a.o - b.o); });
-          var f = document.createDocumentFragment();
-          for (var j = 0; j < cards.length; j++) f.appendChild(cards[j].el);
-          g.insertBefore(f, g.firstChild);
-        } catch (e) {}
-      })();
-      </script>
-      {%- endif -%}
-      {%- comment -%} FIM BUSCA-NOVOS-PRIMEIRO {%- endcomment -%}
 
       {% if paginate.pages > 1 %}
         <nav class="search-results__pagination">
