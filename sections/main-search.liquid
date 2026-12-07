@@ -311,6 +311,24 @@
         {% endfor %}
       </div>
       {% comment %} Busca pura do Shopify (31/10/2026, decisao da Ale): sem filtro nem ordenacao no tema. Versoes anteriores em assets/backup-main-search-*.txt {% endcomment %}
+      {%- comment -%} BUSCA-NOVOS-PRIMEIRO (07/12/2026, Ale: "digitei olivia, apareceu primeiro uns super velhos, depois os novos"): na busca por NOME (title:), os resultados da pagina sao reordenados pela Data de lancamento (custom.data_lancamento; sem ela, data de criacao), mais novos primeiro; empate fica na ordem do Shopify. Nao vale para a busca normal (gt=tudo), que segue por relevancia. Para desligar: apagar este bloco ate FIM BUSCA-NOVOS-PRIMEIRO. {%- endcomment -%}
+      {%- if search.terms contains 'title:' -%}
+      <script>
+      (function () {
+        try {
+          var g = document.getElementById('search-grid'); if (!g) return;
+          var it = Array.prototype.slice.call(g.children), cards = [];
+          for (var i = 0; i < it.length; i++) if (it[i].classList.contains('search-results__card-wrap')) cards.push({ el: it[i], d: parseInt(it[i].getAttribute('data-release') || '0', 10) || 0, o: i });
+          if (cards.length < 2) return;
+          cards.sort(function (a, b) { return (b.d - a.d) || (a.o - b.o); });
+          var f = document.createDocumentFragment();
+          for (var j = 0; j < cards.length; j++) f.appendChild(cards[j].el);
+          g.insertBefore(f, g.firstChild);
+        } catch (e) {}
+      })();
+      </script>
+      {%- endif -%}
+      {%- comment -%} FIM BUSCA-NOVOS-PRIMEIRO {%- endcomment -%}
 
       {% if paginate.pages > 1 %}
         <nav class="search-results__pagination">
