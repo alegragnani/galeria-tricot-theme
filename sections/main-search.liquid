@@ -297,6 +297,7 @@
     {% if search.results_count > 0 %}
       {% paginate search.results by 250 %}
       <div class="search-results__grid" id="search-grid">
+        {%- comment -%} BUSCA-CHEIO-PRIMEIRO v3 (15/12/2026, Ale: "ta aparecendo os com desconto na frente... corrige isso pra todas as buscas"): em QUALQUER busca a ordem sai do servidor em 3 blocos - 1o pecas a PRECO CHEIO com estoque, 2o pecas EM DESCONTO com estoque, 3o ESGOTADAS. Dentro de cada bloco vale a regra de baixo (busca por nome: mais novas primeiro; busca normal: ordem do Shopify). Conjunto conta como disponivel quando todas as pecas dele (campo Pecas do conjunto) estao disponiveis. Sem script, sem piscar. Para desligar so esta parte: tirar "append: gt_g | append: '_' |" da linha do gt_chaves. {%- endcomment -%}
         {%- comment -%} BUSCA-NOVOS-PRIMEIRO v2 (07/12/2026, Ale: "se a palavra e a mesma tem que aparecer primeiro as novas" e "sem piscar"): na busca por NOME (title:) a ordem ja sai montada aqui no servidor pela Data de lancamento (custom.data_lancamento; sem ela, criacao), mais novas primeiro; empate fica na ordem do Shopify. Sem script. A busca normal (gt=tudo) fica na ordem do Shopify. Para desligar: trocar o "for gt_c in gt_ordem" de volta por "for item in search.results" e apagar este bloco. {%- endcomment -%}
         {%- assign gt_por_nome = false -%}{%- if search.terms contains 'title:' -%}{%- assign gt_por_nome = true -%}{%- endif -%}
         {%- assign gt_chaves = '' -%}
@@ -307,7 +308,8 @@
             {%- if gt_d < 1000000000 -%}{%- assign gt_d = 1000000000 -%}{%- endif -%}
           {%- endif -%}
           {%- assign gt_inv = 9999 | minus: forloop.index0 -%}
-          {%- assign gt_chaves = gt_chaves | append: gt_d | append: '_' | append: gt_inv | append: '_' | append: forloop.index0 | append: ',' -%}
+          {%- assign gt_g = 2 -%}{%- if r.object_type == 'product' -%}{%- assign gt_disp = r.available -%}{%- assign gt_tit8 = r.title | downcase | strip | slice: 0, 8 -%}{%- if gt_tit8 == 'conjunto' or gt_tit8 == 'twin set' -%}{%- assign gt_pecas = r.metafields.custom.conjunto_pecas.value -%}{%- if gt_pecas != blank -%}{%- assign gt_disp = true -%}{%- for gt_p in gt_pecas -%}{%- unless gt_p.available -%}{%- assign gt_disp = false -%}{%- endunless -%}{%- endfor -%}{%- endif -%}{%- endif -%}{%- if r.compare_at_price_max > r.price_max -%}{%- assign gt_g = 1 -%}{%- endif -%}{%- unless gt_disp -%}{%- assign gt_g = 0 -%}{%- endunless -%}{%- endif -%}
+          {%- assign gt_chaves = gt_chaves | append: gt_g | append: '_' | append: gt_d | append: '_' | append: gt_inv | append: '_' | append: forloop.index0 | append: ',' -%}
         {%- endfor -%}
         {%- assign gt_ordem = gt_chaves | split: ',' | sort | reverse -%}
         {%- assign gt_idx_ok = false -%}
