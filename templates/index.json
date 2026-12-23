@@ -39,8 +39,8 @@
         "slide_ski": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/1_f46ee1b4-9b10-42f6-b058-56c92e6e7274.jpg",
-            "image_mobile": "shopify://shop_images/PRINCIPAL_MOBILE_SHOPIFY_b517b6c2-69e4-4a44-b75d-b4987b7cb297.png",
+            "image": "shopify://shop_images/PRINCIPAL_DESKTOP_SHOPIFY_2.png",
+            "image_mobile": "shopify://shop_images/PRINCIPAL_MOBILE_SHOPIFY_c4f8a545-b8a8-41ff-af5f-ce4ef596f058.png",
             "heading": "",
             "subheading": "",
             "button_text": "",
