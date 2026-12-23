@@ -122,7 +122,7 @@
         "b2": {
           "type": "banner",
           "settings": {
-            "image": "shopify://shop_images/Editavel_Pequeno_586a567a-02ef-4bd5-bc65-6562c31011b9.jpg",
+            "image": "shopify://shop_images/Editavel_Pequeno_1_64619d5a-8c40-4ac0-898b-676ad0fe65af.png",
             "subheading": "",
             "heading": "",
             "cta_text": "",
@@ -149,14 +149,14 @@
     "image_banner_lancamento": {
       "type": "image-banner",
       "settings": {
-        "image": "shopify://shop_images/RODAPE_DESKTOP_SHOPIFY.jpg",
-        "image_mobile": "shopify://shop_images/RODAPE_MOBILE_1223d566-464e-4e76-b39c-2e87c242438c.png",
+        "image": "shopify://shop_images/RODAPE_DESKTOP_SHOPIFY_ebc8c6e6-bc60-40a5-81c2-55385fa7d910.png",
+        "image_mobile": "shopify://shop_images/RODAPE_MOBILE_a3cdc10d-e645-417c-91fb-04bc5566a58f.png",
         "subtitle": "",
         "subtitle_size": 14,
         "heading": "",
         "heading_size": 48,
         "link_text": "",
-        "link": "/collections/roupas",
+        "link": "/collections/festas",
         "text_position": "left",
         "text_vertical": "middle",
         "text_color": "#ffffff"
