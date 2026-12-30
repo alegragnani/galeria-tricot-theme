@@ -375,11 +375,11 @@
             if (!j || j.erro) return;
             els.forEach(function(el){
               var q = j[el.getAttribute('data-variant-id')]; if (!q || !q.tracked || !q.fila) return;
-              var need = parseInt(el.getAttribute('data-qty') || '1', 10) || 1, data = null, f = q.fila;
-              for (var i = 0; i < f.length; i++) { if (need <= f[i][0]) { data = f[i][1]; break; } need -= f[i][0]; if (i === f.length - 1) data = f[i][1] || (f[1] && f[1][1]) || null; }
+              var need = parseInt(el.getAttribute('data-qty') || '1', 10) || 1, data = null, tipo = '', f = q.fila;
+              for (var i = 0; i < f.length; i++) { if (need <= f[i][0]) { data = f[i][1]; tipo = f[i][2] || ''; break; } need -= f[i][0]; if (i === f.length - 1) data = f[i][1] || (f[1] && f[1][1]) || null; }
               el.setAttribute('data-prevenda-data', data || '');
               if (data) el.classList.add('cart-page__item-entrega--pv'); else el.classList.remove('cart-page__item-entrega--pv');
-              el.textContent = data ? ('Pré-venda · envio a partir de ' + data.slice(8, 10) + '/' + data.slice(5, 7)) : 'Pronta entrega';
+              /* AVISO-AJUSTE (30/12/2026, Ale): peca do Ajuste/BH nao e pre-venda */ el.setAttribute('data-prazo-tipo', tipo); el.textContent = data ? (((tipo === 'bh' || tipo === 'ajuste') ? 'Envio a partir de ' : 'Pré-venda · envio a partir de ') + data.slice(8, 10) + '/' + data.slice(5, 7)) : 'Pronta entrega';
             });
           }).catch(function(){});
         })();
@@ -634,7 +634,7 @@
         out.innerHTML =
           '<div class="cart-frete__opt"><span><span class="cart-frete__opt-nome">Frete Econômico</span><span class="cart-frete__opt-prazo">Entrega até ' + ddaa(eco) + ' (em até ' + (pz[0]+extra) + ' dias úteis)</span></span><span class="cart-frete__opt-preco">' + brl(z.eco) + '</span></div>' +
           '<div class="cart-frete__opt"><span><span class="cart-frete__opt-nome">Frete Expresso</span><span class="cart-frete__opt-prazo">Entrega até ' + ddaa(exp) + ' (em até ' + (pz[1]+extra) + ' dias úteis)</span></span><span class="cart-frete__opt-preco">' + brl(z.exp) + '</span></div>' +
-          (extra ? '<div class="cart-frete__pv">Sua sacola tem peça em pré-venda: o pedido é enviado junto a partir de ' + dd(pvData) + '.</div>' : '');
+          (extra ? '<div class="cart-frete__pv">' + (document.querySelector('.cart-page__item-entrega--pv:not([data-prazo-tipo="bh"]):not([data-prazo-tipo="ajuste"])') ? 'Sua sacola tem peça em pré-venda: o pedido é enviado junto a partir de ' : 'O pedido é enviado a partir de ') + dd(pvData) + '.</div>' : '');
         if (note) note.textContent = uf + ' · CEP ' + input.value;
         try { sessionStorage.setItem('gt_cep', d); } catch (e) {}
       }

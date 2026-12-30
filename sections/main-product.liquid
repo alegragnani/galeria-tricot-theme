@@ -1225,7 +1225,7 @@
                     var d = q && q.tracked ? parse(q.proximo) : null;
                     var ativo = !!(d && d > new Date() && (!cb || cb.checked) && !selp.classList.contains('is-soldout'));
                     box.hidden = !ativo;
-                    if (ativo) { var el = box.querySelector('.conjunto__pre-venda-data'); if (el) el.textContent = fmt(d); }
+                    if (ativo) { /* AVISO-AJUSTE (30/12/2026): Ajuste/BH nao e pre-venda */ var real = !(q.proximoTipo === 'bh' || q.proximoTipo === 'ajuste'); var bd = box.querySelector('.pdp__pre-venda-badge'); if (bd) bd.style.display = real ? '' : 'none'; var el = box.querySelector('.conjunto__pre-venda-data'); if (el) { el.textContent = fmt(d); if (el.parentNode && el.parentNode.firstChild && el.parentNode.firstChild.nodeType === 3) el.parentNode.firstChild.nodeValue = real ? 'Será enviado dia ' : 'Envio a partir de '; } }
                   });
                 }
                 cont.addEventListener('click', function(){ setTimeout(upd, 0); });
@@ -1344,9 +1344,9 @@
               function parse(s){ if (!s) return null; var p = s.slice(0, 10).split('-'); if (p.length < 3) return null; return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)); }
               function fmt(d){ var p = function(x){ return (x < 10 ? '0' : '') + x; }; return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(); }
               function diasUteis(ate){ var d = new Date(); d.setHours(0,0,0,0); var n = 0; while (d < ate) { d.setDate(d.getDate() + 1); var w = d.getDay(); if (w !== 0 && w !== 6) n++; } return n; }
-              function sel(){ if (!temPills) return { pv: !box.hidden, data: box.getAttribute('data-prevenda-data') }; var r = document.querySelector('.pdp__sizes input[type=radio]:checked'); return r ? { pv: r.getAttribute('data-prevenda') === 'true', data: r.getAttribute('data-prevenda-data') } : { pv: false, data: '' }; }
-              window.pdpPreVendaDias = function(){ var s = sel(); if (!s.pv) return 0; var d = parse(s.data); return d && d > new Date() ? diasUteis(d) : 0; };
-              function upd(){ var s = sel(); var d = parse(s.data); var ativo = s.pv && d && d > new Date(); box.hidden = !ativo; if (ativo && el) el.textContent = fmt(d); }
+              function sel(){ if (!temPills) return { pv: !box.hidden, data: box.getAttribute('data-prevenda-data'), tipo: box.getAttribute('data-prazo-tipo') || '' }; var r = document.querySelector('.pdp__sizes input[type=radio]:checked'); return r ? { pv: r.getAttribute('data-prevenda') === 'true', data: r.getAttribute('data-prevenda-data'), tipo: r.getAttribute('data-prazo-tipo') || '' } : { pv: false, data: '', tipo: '' }; }
+              window.pdpPreVendaDias = function(){ var s = sel(); if (!s.pv) return 0; var d = parse(s.data); return d && d > new Date() ? diasUteis(d) : 0; }; window.pdpPrazoTipo = function(){ return sel().tipo || ''; };
+              function upd(){ var s = sel(); var d = parse(s.data); var ativo = s.pv && d && d > new Date(); box.hidden = !ativo; if (ativo && el) el.textContent = fmt(d); /* AVISO-AJUSTE (30/12/2026, Ale): peca que so esta no Ajuste/BH nao e pre-venda: some o titulo e o texto vira "Envio a partir de" */ var real = !(s.tipo === 'bh' || s.tipo === 'ajuste'); var bd = box.querySelector('.pdp__pre-venda-badge'); if (bd) bd.style.display = real ? '' : 'none'; if (el && el.parentNode && el.parentNode.firstChild && el.parentNode.firstChild.nodeType === 3) el.parentNode.firstChild.nodeValue = real ? 'Será enviado dia ' : 'Envio a partir de '; }
               document.querySelectorAll('.pdp__sizes input[type=radio]').forEach(function(r){ r.addEventListener('change', upd); });
               // FILA DE PRAZO (21/09/2026, Ale): consulta ao vivo por local (pronta entrega -> Estoque Pre-Venda -> Estoque Pre-Venda 2) e corrige o aviso por tamanho.
               try {
@@ -1355,9 +1355,9 @@
                 var hid = document.getElementById('variant-id'); if (!temPills && hid && hid.value) ids.push(hid.value);
                 if (ids.length) fetch('https://qherrkxzkxopoprglybj.supabase.co/functions/v1/estoque-prazo?v=' + ids.join(','), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
                   if (!j || j.erro) return;
-                  function aplica(el, vid){ var q = j[vid]; if (!q || !q.tracked) return; el.setAttribute('data-prevenda', q.proximo ? 'true' : 'false'); el.setAttribute('data-prevenda-data', q.proximo || ''); }
+                  function aplica(el, vid){ var q = j[vid]; if (!q || !q.tracked) return; el.setAttribute('data-prevenda', q.proximo ? 'true' : 'false'); el.setAttribute('data-prevenda-data', q.proximo || ''); el.setAttribute('data-prazo-tipo', q.proximoTipo || ''); }
                   radios.forEach(function(r){ aplica(r, r.getAttribute('data-variant-id')); });
-                  if (!temPills && hid) { var q0 = j[hid.value]; if (q0 && q0.tracked) { box.setAttribute('data-prevenda-data', q0.proximo || ''); box.hidden = !q0.proximo; } }
+                  if (!temPills && hid) { var q0 = j[hid.value]; if (q0 && q0.tracked) { box.setAttribute('data-prevenda-data', q0.proximo || ''); box.setAttribute('data-prazo-tipo', q0.proximoTipo || ''); box.hidden = !q0.proximo; } }
                   window.pdpFilaPrazo = j; upd();
                 }).catch(function(){});
               } catch (e) {}
@@ -1469,7 +1469,7 @@
                       if (!z) { out.innerHTML = '<span class="pdp-frete__erro">Não encontramos esse CEP. Confira e tente de novo.</span>'; }
                       else {
                         var pv = (window.pdpPreVendaDias ? window.pdpPreVendaDias() : 0); /* pré-venda: soma os dias úteis até a data de chegada do SKU, igual à VTEX */
-                        var pvTxt = pv ? ' (inclui ' + pv + ' dias úteis da pré-venda)' : '';
+                        var pvTipo = (window.pdpPrazoTipo ? window.pdpPrazoTipo() : ''); var pvTxt = pv ? ' (inclui ' + pv + ((pvTipo === 'bh' || pvTipo === 'ajuste') ? ' dias úteis para o envio)' : ' dias úteis da pré-venda)') : '';
                         /* prazos por estado (dias úteis) copiados da simulação da VTEX em 09/09/2026: [econômico, expresso] */
                         var prazos = { SP:[7,3], RJ:[9,4], MG:[7,3], ES:[9,5], PR:[11,3], SC:[10,3], RS:[13,3], DF:[9,4], GO:[9,5], MT:[14,5], MS:[11,5], BA:[12,5], SE:[13,5], PE:[12,5], AL:[13,5], PB:[13,5], RN:[14,5], CE:[12,5], PI:[10,5], MA:[13,5], PA:[11,5], AP:[24,4], AM:[25,5], RR:[28,5], AC:[21,11], RO:[20,6], TO:[10,5] };
                         var pz = prazos[uf] || [12,5];
