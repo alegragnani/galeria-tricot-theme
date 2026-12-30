@@ -396,7 +396,8 @@
   }
 
   /* --- ULTIMAS-PECAS (30/12/2026) --- */
-  .pdp__ultimas { margin-left: 10px; color: #b3261e; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .pdp__option .pdp__sizes { position: relative; padding-top: 18px; }
+  .pdp__ultimas { position: absolute; top: 0; left: 0; color: #b3261e; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap; pointer-events: none; }
   .pdp__ultimas[hidden] { display: none; }
   /* --- Aviso de pré-venda --- */
   .pdp__pre-venda {
@@ -1296,8 +1297,8 @@
             {% elsif option_name_down == 'tamanho' or option_name_down == 'size' %}
               {% comment %} Tamanho – pills {% endcomment %}
               <fieldset class="pdp__option">
-                <legend class="pdp__option-label">{{ option.name }}{% comment %} ULTIMAS-PECAS (30/12/2026, Ale): aviso vermelho quando o tamanho escolhido tem menos de 4 pecas {% endcomment %}<span class="pdp__ultimas" id="pdp-ultimas" hidden></span></legend>
-                <div class="pdp__sizes">
+                <legend class="pdp__option-label">{{ option.name }}</legend>
+                <div class="pdp__sizes">{% comment %} ULTIMAS-PECAS (30/12/2026, Ale): aviso vermelho EM CIMA do tamanho escolhido quando ele tem menos de 4 pecas {% endcomment %}<span class="pdp__ultimas" id="pdp-ultimas" hidden></span>
                   {% for value in option.values %}
                     {% assign opt_idx = option.position | minus: 1 %}
                     {% assign val_avail = false %}
@@ -1350,8 +1351,9 @@
               function sel(){ if (!temPills) return { pv: !box.hidden, data: box.getAttribute('data-prevenda-data'), tipo: box.getAttribute('data-prazo-tipo') || '' }; var r = document.querySelector('.pdp__sizes input[type=radio]:checked'); return r ? { pv: r.getAttribute('data-prevenda') === 'true', data: r.getAttribute('data-prevenda-data'), tipo: r.getAttribute('data-prazo-tipo') || '' } : { pv: false, data: '', tipo: '' }; }
               window.pdpPreVendaDias = function(){ var s = sel(); if (!s.pv) return 0; var d = parse(s.data); return d && d > new Date() ? diasUteis(d) : 0; }; window.pdpPrazoTipo = function(){ return sel().tipo || ''; };
               function upd(){ var s = sel(); var d = parse(s.data); var ativo = s.pv && d && d > new Date(); box.hidden = !ativo; if (ativo && el) el.textContent = fmt(d); /* AVISO-AJUSTE (30/12/2026, Ale): peca que so esta no Ajuste/BH nao e pre-venda: some o titulo e o texto vira "Envio a partir de" */ var real = !(s.tipo === 'bh' || s.tipo === 'ajuste'); var bd = box.querySelector('.pdp__pre-venda-badge'); if (bd) bd.style.display = real ? '' : 'none'; if (el && el.parentNode && el.parentNode.firstChild && el.parentNode.firstChild.nodeType === 3) el.parentNode.firstChild.nodeValue = real ? 'Será enviado dia ' : 'Envio a partir de '; updUlt(); }
-              /* ULTIMAS-PECAS (30/12/2026, Ale): "Últimas 3 peças" / "Últimas 2 peças" / "Somente 1 peça" ao lado de TAMANHO, para o tamanho selecionado */
-              function updUlt(){ var u = document.getElementById('pdp-ultimas'); if (!u) return; var r = document.querySelector('.pdp__sizes input[type=radio]:checked'); var n = (r && !r.disabled) ? parseInt(r.getAttribute('data-qtd'), 10) : NaN; var t = n === 1 ? 'Somente 1 peça' : ((n === 2 || n === 3) ? ('Últimas ' + n + ' peças') : ''); u.textContent = t; u.hidden = !t; }
+              /* ULTIMAS-PECAS (30/12/2026, Ale): "Últimas 3 peças" / "Últimas 2 peças" / "Somente 1 peça" bem em cima do tamanho selecionado (posicionado por JS dentro de .pdp__sizes) */
+              function updUlt(){ var u = document.getElementById('pdp-ultimas'); if (!u) return; var r = document.querySelector('.pdp__sizes input[type=radio]:checked'); var n = (r && !r.disabled) ? parseInt(r.getAttribute('data-qtd'), 10) : NaN; var t = n === 1 ? 'Somente 1 peça' : ((n === 2 || n === 3) ? ('Últimas ' + n + ' peças') : ''); u.textContent = t; u.hidden = !t; if (t) { var lab = r.parentNode, c = u.parentNode; var x = lab.offsetLeft + lab.offsetWidth / 2 - u.offsetWidth / 2; var mx = c.clientWidth - u.offsetWidth; if (x > mx) x = mx; if (x < 0) x = 0; u.style.left = x + 'px'; u.style.top = Math.max(0, lab.offsetTop - 18) + 'px'; } }
+              window.addEventListener('resize', function(){ updUlt(); });
               document.querySelectorAll('.pdp__sizes input[type=radio]').forEach(function(r){ r.addEventListener('change', upd); });
               // FILA DE PRAZO (21/09/2026, Ale): consulta ao vivo por local (pronta entrega -> Estoque Pre-Venda -> Estoque Pre-Venda 2) e corrige o aviso por tamanho.
               try {
