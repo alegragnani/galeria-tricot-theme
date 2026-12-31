@@ -8,264 +8,261 @@
  * ------------------------------------------------------------
  */
 {
-    "order": [
-        "hero_slideshow",
-        "category_grid",
-        "dual_banner",
-        "best_sellers",
-        "image_banner_lancamento",
-        "escolhas_blogueiras",
-        "outlet_destaques",
-        "trust_bar"
-    ],
-    "sections": {
-        "trust_bar": {
-            "type": "trust-bar",
-            "disabled": true,
-            "settings": {
-            }
+  "order": [
+    "hero_slideshow",
+    "category_grid",
+    "dual_banner",
+    "best_sellers",
+    "image_banner_lancamento",
+    "escolhas_blogueiras",
+    "outlet_destaques",
+    "trust_bar"
+  ],
+  "sections": {
+    "hero_slideshow": {
+      "type": "hero-slideshow",
+      "blocks": {
+        "slide_8a7Kak": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/PRINCIPAL_DESKTOP_SHOPIFY_1.png",
+            "image_mobile": "shopify://shop_images/PRINCIPAL_MOBILE_SHOPIFY_2.png",
+            "heading": "",
+            "subheading": "",
+            "button_text": "",
+            "button_link": "/collections/festas",
+            "text_position": "center",
+            "text_vertical": "middle",
+            "text_color": "#ffffff"
+          }
         },
-        "dual_banner": {
-            "type": "dual-banner",
-            "blocks": {
-                "b1": {
-                    "type": "banner",
-                    "settings": {
-                        "link": "/collections/roupas-vestidos",
-                        "image": "shopify://shop_images/Editavel_Pequeno_1471aa6b-c530-4068-9588-aeb00c66dbd2.png",
-                        "heading": "",
-                        "cta_text": "",
-                        "subheading": "",
-                        "text_color": "#ffffff",
-                        "text_vertical": "top",
-                        "text_horizontal": "left"
-                    }
-                },
-                "b2": {
-                    "type": "banner",
-                    "settings": {
-                        "link": "/collections/novidades",
-                        "image": "shopify://shop_images/Editavel_Pequeno_1_64619d5a-8c40-4ac0-898b-676ad0fe65af.png",
-                        "heading": "",
-                        "cta_text": "",
-                        "subheading": "",
-                        "text_color": "#ffffff",
-                        "text_vertical": "top",
-                        "text_horizontal": "left"
-                    }
-                }
-            },
-            "settings": {
-            },
-            "block_order": [
-                "b1",
-                "b2"
-            ]
-        },
-        "best_sellers": {
-            "type": "featured-collection",
-            "settings": {
-                "title": "BEST SELLERS",
-                "collection": "best-sellers"
-            }
-        },
-        "category_grid": {
-            "type": "category-grid",
-            "blocks": {
-                "cat1": {
-                    "type": "category",
-                    "settings": {
-                        "link": "/collections/roupas-conjuntos",
-                        "image": "shopify://shop_images/1.png",
-                        "heading": "Conjuntos"
-                    }
-                },
-                "cat2": {
-                    "type": "category",
-                    "settings": {
-                        "link": "/collections/roupas-blusas",
-                        "image": "shopify://shop_images/2.png",
-                        "heading": "Casacos e Blusas"
-                    }
-                },
-                "cat3": {
-                    "type": "category",
-                    "settings": {
-                        "link": "/collections/roupas-vestidos",
-                        "image": "shopify://shop_images/3.png",
-                        "heading": "Vestidos"
-                    }
-                },
-                "cat4": {
-                    "type": "category",
-                    "settings": {
-                        "link": "/collections/roupas-macacoes",
-                        "image": "shopify://shop_images/4_01efb7f0-6f01-4438-94c6-1275e8bada1a.jpg",
-                        "heading": "MACACÕES"
-                    }
-                }
-            },
-            "settings": {
-            },
-            "block_order": [
-                "cat1",
-                "cat2",
-                "cat3",
-                "cat4"
-            ]
-        },
-        "hero_slideshow": {
-            "type": "hero-slideshow",
-            "blocks": {
-                "slide_ski": {
-                    "type": "slide",
-                    "settings": {
-                        "image": "shopify://shop_images/PRINCIPAL_DESKTOP_SHOPIFY_2.png",
-                        "heading": "",
-                        "subheading": "",
-                        "text_color": "rgba(0,0,0,0)",
-                        "button_link": "/collections/colecao-ski-inverno-2027",
-                        "button_text": "",
-                        "image_mobile": "shopify://shop_images/PRINCIPAL_MOBILE_SHOPIFY_c4f8a545-b8a8-41ff-af5f-ce4ef596f058.png",
-                        "text_position": "right",
-                        "text_vertical": "top"
-                    }
-                },
-                "slide_8a7Kak": {
-                    "type": "slide",
-                    "settings": {
-                        "image": "shopify://shop_images/PRINCIPAL_DESKTOP_SHOPIFY_1.png",
-                        "heading": "",
-                        "subheading": "",
-                        "text_color": "#ffffff",
-                        "button_link": "/collections/festas",
-                        "button_text": "",
-                        "image_mobile": "shopify://shop_images/PRINCIPAL_MOBILE_SHOPIFY_2.png",
-                        "text_position": "center",
-                        "text_vertical": "middle"
-                    }
-                }
-            },
-            "settings": {
-                "title": "Hero Slideshow"
-            },
-            "block_order": [
-                "slide_8a7Kak",
-                "slide_ski"
-            ]
-        },
-        "outlet_destaques": {
-            "type": "featured-collection",
-            "settings": {
-                "title": "DESTAQUES DO OUTLET",
-                "collection": "outlet-vestidos"
-            }
-        },
-        "escolhas_blogueiras": {
-            "type": "shop-the-look",
-            "blocks": {
-                "look_7qhiLc": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-ravena-cinza-mescla",
-                        "lifestyle_image": "shopify://shop_images/Thassia_Naves_-_Conjunto_ravena_cinza_mescla.jpg"
-                    }
-                },
-                "look_9mL7Kd": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-dani-off-white-1",
-                        "lifestyle_image": "shopify://shop_images/Thassia_Naves_-_dani_off_whirte_fc860214-bb65-452e-89b5-79b85cade975.jpg"
-                    }
-                },
-                "look_EMay8p": {
-                    "type": "look",
-                    "settings": {
-                        "product": "vestido-tricot-midi-new-gisele-marrom",
-                        "lifestyle_image": "shopify://shop_images/Suzana-gullo---new-gisele-marrom.jpg"
-                    }
-                },
-                "look_PRaGew": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-cris-azul-po",
-                        "lifestyle_image": "shopify://shop_images/juju_norremose_-_cris_azul_po_2_abbc3ce7-182f-4f6d-b2aa-25a43a05cad2.jpg"
-                    }
-                },
-                "look_TW9D9M": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-melanie-azul-marinho",
-                        "lifestyle_image": "shopify://shop_images/Juju-Norremose---Blusa-Tricot-Melanie-Azul-Marinho---EDITADA_ce639591-ff67-4021-807e-a08c1be22ddf.jpg"
-                    }
-                },
-                "look_cDmECk": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-amora-azul-ice",
-                        "lifestyle_image": "shopify://shop_images/Rafa-Zambello---Shorts-Tricot-Amora-Azul-Ice-1.jpg"
-                    }
-                },
-                "look_fhr3gy": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-zara-cinza-mescla",
-                        "lifestyle_image": "shopify://shop_images/Juju_Norremose_-_Zara_Cinza_Mescla_b211c182-cdaa-4507-8a8f-dc3b6af9ce7d.jpg"
-                    }
-                },
-                "look_hNV7Jk": {
-                    "type": "look",
-                    "settings": {
-                        "product": "blusa-tricot-courchevel-canario-com-bordeaux",
-                        "lifestyle_image": "shopify://shop_images/Thassia_naves_-_courchevel_3.jpg"
-                    }
-                },
-                "look_ieyhgr": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-melanie-nuvem",
-                        "lifestyle_image": "shopify://shop_images/Thassia_Naves_-_Melanie_Nuvem_8_41ad8d20-436f-4f91-974e-2849f915a3f1.jpg"
-                    }
-                },
-                "look_tjxEBQ": {
-                    "type": "look",
-                    "settings": {
-                        "product": "conjunto-tricot-cris-azul-marinho",
-                        "lifestyle_image": "shopify://shop_images/Thassia_naves_-_Cris_marinho.jpg"
-                    }
-                }
-            },
-            "settings": {
-                "title": "ESCOLHAS DAS BLOGUEIRAS"
-            },
-            "block_order": [
-                "look_fhr3gy",
-                "look_PRaGew",
-                "look_hNV7Jk",
-                "look_tjxEBQ",
-                "look_7qhiLc",
-                "look_9mL7Kd",
-                "look_cDmECk",
-                "look_TW9D9M",
-                "look_ieyhgr",
-                "look_EMay8p"
-            ]
-        },
-        "image_banner_lancamento": {
-            "type": "image-banner",
-            "settings": {
-                "link": "/collections/festas",
-                "image": "shopify://shop_images/RODAPE_DESKTOP_SHOPIFY_ebc8c6e6-bc60-40a5-81c2-55385fa7d910.png",
-                "heading": "",
-                "subtitle": "",
-                "link_text": "",
-                "text_color": "#ffffff",
-                "heading_size": 48,
-                "image_mobile": "shopify://shop_images/RODAPE_MOBILE_a3cdc10d-e645-417c-91fb-04bc5566a58f.png",
-                "subtitle_size": 14,
-                "text_position": "left",
-                "text_vertical": "middle"
-            }
+        "slide_ski": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/PRINCIPAL_DESKTOP_SHOPIFY_2.png",
+            "image_mobile": "shopify://shop_images/PRINCIPAL_MOBILE_SHOPIFY_c4f8a545-b8a8-41ff-af5f-ce4ef596f058.png",
+            "heading": "",
+            "subheading": "",
+            "button_text": "",
+            "button_link": "/collections/colecao-ski-inverno-2027",
+            "text_position": "right",
+            "text_vertical": "top",
+            "text_color": "rgba(0,0,0,0)"
+          }
         }
+      },
+      "block_order": [
+        "slide_8a7Kak",
+        "slide_ski"
+      ],
+      "settings": {
+        "title": "Hero Slideshow"
+      }
+    },
+    "category_grid": {
+      "type": "category-grid",
+      "blocks": {
+        "cat1": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/1.png",
+            "heading": "Conjuntos",
+            "link": "/collections/roupas-conjuntos"
+          }
+        },
+        "cat2": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/2.png",
+            "heading": "Casacos e Blusas",
+            "link": "/collections/roupas-blusas"
+          }
+        },
+        "cat3": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/3.png",
+            "heading": "Vestidos",
+            "link": "/collections/roupas-vestidos"
+          }
+        },
+        "cat4": {
+          "type": "category",
+          "settings": {
+            "image": "shopify://shop_images/4_01efb7f0-6f01-4438-94c6-1275e8bada1a.jpg",
+            "heading": "MACACÕES",
+            "link": "/collections/roupas-macacoes"
+          }
+        }
+      },
+      "block_order": [
+        "cat1",
+        "cat2",
+        "cat3",
+        "cat4"
+      ],
+      "settings": {}
+    },
+    "dual_banner": {
+      "type": "dual-banner",
+      "blocks": {
+        "b1": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/Editavel_Pequeno_1471aa6b-c530-4068-9588-aeb00c66dbd2.png",
+            "subheading": "",
+            "heading": "",
+            "cta_text": "",
+            "link": "/collections/roupas-vestidos",
+            "text_horizontal": "left",
+            "text_vertical": "top",
+            "text_color": "#ffffff"
+          }
+        },
+        "b2": {
+          "type": "banner",
+          "settings": {
+            "image": "shopify://shop_images/Editavel_Pequeno_1_64619d5a-8c40-4ac0-898b-676ad0fe65af.png",
+            "subheading": "",
+            "heading": "",
+            "cta_text": "",
+            "link": "/collections/novidades",
+            "text_horizontal": "left",
+            "text_vertical": "top",
+            "text_color": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2"
+      ],
+      "settings": {}
+    },
+    "best_sellers": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "BEST SELLERS",
+        "collection": "best-sellers"
+      }
+    },
+    "image_banner_lancamento": {
+      "type": "image-banner",
+      "settings": {
+        "image": "shopify://shop_images/RODAPE_DESKTOP_SHOPIFY_ad6e0de4-a5df-41c3-b69b-85225556b84a.jpg",
+        "image_mobile": "shopify://shop_images/RODAPE_MOBILE_81e5c87c-7a00-4d29-a312-564a3d9ec44f.jpg",
+        "subtitle": "",
+        "subtitle_size": 14,
+        "heading": "",
+        "heading_size": 48,
+        "link_text": "",
+        "link": "/collections/colecao-ski-inverno-2027",
+        "text_position": "left",
+        "text_vertical": "middle",
+        "text_color": "#ffffff"
+      }
+    },
+    "escolhas_blogueiras": {
+      "type": "shop-the-look",
+      "blocks": {
+        "look_fhr3gy": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Juju_Norremose_-_Zara_Cinza_Mescla_b211c182-cdaa-4507-8a8f-dc3b6af9ce7d.jpg",
+            "product": "conjunto-tricot-zara-cinza-mescla"
+          }
+        },
+        "look_PRaGew": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/juju_norremose_-_cris_azul_po_2_abbc3ce7-182f-4f6d-b2aa-25a43a05cad2.jpg",
+            "product": "conjunto-tricot-cris-azul-po"
+          }
+        },
+        "look_hNV7Jk": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Thassia_naves_-_courchevel_3.jpg",
+            "product": "blusa-tricot-courchevel-canario-com-bordeaux"
+          }
+        },
+        "look_tjxEBQ": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Thassia_naves_-_Cris_marinho.jpg",
+            "product": "conjunto-tricot-cris-azul-marinho"
+          }
+        },
+        "look_7qhiLc": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Thassia_Naves_-_Conjunto_ravena_cinza_mescla.jpg",
+            "product": "conjunto-tricot-ravena-cinza-mescla"
+          }
+        },
+        "look_9mL7Kd": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Thassia_Naves_-_dani_off_whirte_fc860214-bb65-452e-89b5-79b85cade975.jpg",
+            "product": "conjunto-tricot-dani-off-white-1"
+          }
+        },
+        "look_cDmECk": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Rafa-Zambello---Shorts-Tricot-Amora-Azul-Ice-1.jpg",
+            "product": "conjunto-tricot-amora-azul-ice"
+          }
+        },
+        "look_TW9D9M": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Juju-Norremose---Blusa-Tricot-Melanie-Azul-Marinho---EDITADA_ce639591-ff67-4021-807e-a08c1be22ddf.jpg",
+            "product": "conjunto-tricot-melanie-azul-marinho"
+          }
+        },
+        "look_ieyhgr": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Thassia_Naves_-_Melanie_Nuvem_8_41ad8d20-436f-4f91-974e-2849f915a3f1.jpg",
+            "product": "conjunto-tricot-melanie-nuvem"
+          }
+        },
+        "look_EMay8p": {
+          "type": "look",
+          "settings": {
+            "lifestyle_image": "shopify://shop_images/Suzana-gullo---new-gisele-marrom.jpg",
+            "product": "vestido-tricot-midi-new-gisele-marrom"
+          }
+        }
+      },
+      "block_order": [
+        "look_fhr3gy",
+        "look_PRaGew",
+        "look_hNV7Jk",
+        "look_tjxEBQ",
+        "look_7qhiLc",
+        "look_9mL7Kd",
+        "look_cDmECk",
+        "look_TW9D9M",
+        "look_ieyhgr",
+        "look_EMay8p"
+      ],
+      "settings": {
+        "title": "ESCOLHAS DAS BLOGUEIRAS"
+      }
+    },
+    "outlet_destaques": {
+      "type": "featured-collection",
+      "settings": {
+        "title": "DESTAQUES DO OUTLET",
+        "collection": "outlet-vestidos"
+      }
+    },
+    "trust_bar": {
+      "type": "trust-bar",
+      "disabled": true,
+      "settings": {}
     }
+  }
 }
