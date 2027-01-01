@@ -134,13 +134,13 @@
                 "slide_sale27": {
                     "type": "slide",
                     "settings": {
-                        "image": "shopify://shop_images/SALE_VERAO27_PRINCIPAL_DESKTOP.png",
+                        "image": "shopify://shop_images/PROGRESSIVA_VERAO27_PRINCIPAL_DESKTOP.png",
                         "heading": "",
                         "subheading": "",
                         "text_color": "#ffffff",
                         "button_link": "/collections/sale-verao-27",
                         "button_text": "",
-                        "image_mobile": "shopify://shop_images/SALE_VERAO27_PRINCIPAL_MOBILE.png",
+                        "image_mobile": "shopify://shop_images/PROGRESSIVA_VERAO27_PRINCIPAL_MOBILE.png",
                         "text_position": "center",
                         "text_vertical": "middle"
                     }
